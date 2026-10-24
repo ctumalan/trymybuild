@@ -2,6 +2,66 @@
 // never in the public catalog or client assets. The invitation route checks its
 // signed link and lifecycle before rendering these notes.
 const reviews = {
+  "dc9d0ca3-def4-443b-b68a-87030835433f": {
+    "author": "Christian Tumalan",
+    "date": "October 24, 2026",
+    "scope": "Revisé la página pública y abrí su enlace de prueba cerrada en Google Play. No me inscribí ni instalé la app. No subí comprobantes ni probé lectura de importes, sincronización o confirmación bancaria.",
+    "headline": "Explicar cómo obtener acceso antes de enviar al tester a Google Play.",
+    "notes": [
+      {
+        "title": "Una mejora que probaría primero",
+        "text": "Al abrir Únete a la prueba, Google Play mostró App not available para la cuenta que estaba iniciada. El mensaje permite dos posibilidades, que la prueba no esté publicada o que esa cuenta no tenga acceso, así que no demuestra que la app esté caída. Junto al botón explicaría cómo solicitar una invitación, qué cuenta de Google debe usar el tester y qué hacer si aparece ese mensaje. Si el acceso depende de una lista de correos o de un grupo, conviene dejar ese paso explícito."
+      },
+      {
+        "title": "Lo que ayuda a entender la propuesta",
+        "text": "Los cuatro pasos separan la foto del comprobante, la cuenta del día, el cuadre y la comparación con el aviso del banco. La página también aclara que la app no decide si un pago es válido. Esa distinción ayuda a explicar el alcance sin confundir una imagen de comprobante con dinero recibido. Son afirmaciones de la página, no funciones que haya validado."
+      },
+      {
+        "title": "Una primera prueba útil",
+        "text": "Pide a alguien que todavía no esté autorizado que siga la página hasta conseguir acceso con su cuenta correcta. Observa si puede identificar a quién escribir y cuándo volver a abrir Google Play. Después, ya dentro de la prueba, usa comprobantes ficticios para evaluar el primer registro sin exponer datos reales."
+      }
+    ]
+  },
+  "5f1b9169-7f75-480b-99b0-c33e2ecece57": {
+    "author": "Christian Tumalan",
+    "date": "October 24, 2026",
+    "scope": "Revisé el inicio público en inglés y la página About. Seguí Create my studio hasta la pantalla de acceso. No creé una cuenta, entré a una sala, habilité micrófono o cámara ni probé avatares, llamadas o grabación.",
+    "headline": "Hacer que Create my studio acompañe a quien todavía no tiene cuenta.",
+    "notes": [
+      {
+        "title": "Una mejora que probaría primero",
+        "text": "Desde la página About pulsé Create my studio y llegué a Welcome back, con Log in seleccionado. Hay enlaces para crear una cuenta, pero quien quiere empezar debe reconocer que ese es el siguiente paso. Probaría dirigir ese botón a una creación de cuenta clara o a una elección entre crear cuenta e iniciar sesión, manteniendo el destino del estudio después del acceso. Así el texto de la acción y la pantalla siguiente cuentan el mismo recorrido."
+      },
+      {
+        "title": "Lo que ayuda a entender la propuesta",
+        "text": "El inicio explica que se trata de un estudio 3D en el navegador, que el avatar responde a la voz y que los invitados entran mediante un enlace. Los tres pasos también aclaran que los invitados inician sesión. Las escenas con límites de participantes dan ejemplos concretos de para qué usarlo. No he comprobado esas capacidades en una sala."
+      },
+      {
+        "title": "Una primera prueba útil",
+        "text": "Pide a una persona sin cuenta que pulse Create my studio y explique qué cree que debe hacer a continuación. Después comprueba si logra crear su primera sala y si entiende qué necesitará un invitado para entrar. Eso permite separar los problemas de acceso de las pruebas de audio y grabación."
+      }
+    ]
+  },
+  "ba230f0f-768b-422e-9369-64bcf5bb2ed5": {
+    "author": "Christian Tumalan",
+    "date": "October 24, 2026",
+    "scope": "Leí el README, el inicio y la página de Emojify. Probé únicamente la muestra integrada Pizza night. La interfaz mostró WASM, Done y 17 ms, con el resultado 🍕❤️. No instalé el SDK, probé otros modelos, subí archivos ni audité las afirmaciones de privacidad o funcionamiento sin conexión.",
+    "headline": "Aclarar que elegir una muestra también ejecuta la demo.",
+    "notes": [
+      {
+        "title": "Una mejora que probaría primero",
+        "text": "En Emojify, al seleccionar Pizza night, el texto se completó y la demo se ejecutó automáticamente. La etiqueta Try with y el botón Emojify separado pueden hacer pensar que primero se elige una muestra y después se ejecuta. Añadiría una indicación breve como Elegir una muestra la ejecuta, junto al tamaño que ya se muestra. Es una sugerencia de claridad para el primer uso, no un fallo del modelo."
+      },
+      {
+        "title": "Lo que funcionó en esta prueba",
+        "text": "La muestra I love pizza and my dog devolvió 🍕❤️ y el estado terminó en Done. La página deja visibles el tamaño aproximado, el backend y el enlace a los pesos del modelo. Esos datos ayudan a decidir qué probar y a entender el resultado. Los 17 ms son lo que informó la interfaz, no una medición independiente."
+      },
+      {
+        "title": "Una primera prueba útil",
+        "text": "Pide a alguien que todavía no conozca la demo que explique qué espera al pulsar una muestra y qué espera del botón Emojify. Observa si entiende cuándo se carga el modelo y qué cambia después de la primera carga. Separa esa prueba de usabilidad de una evaluación más amplia de precisión, rendimiento y privacidad."
+      }
+    ]
+  },
   "e2b2ec87-6eb6-4f4a-8c19-dfe19a442c20": {
     "author": "Christian Tumalan",
     "date": "October 22, 2026",

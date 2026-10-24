@@ -2,6 +2,26 @@
 // never in the public catalog or client assets. The invitation route checks its
 // signed link and lifecycle before rendering these notes.
 const reviews = {
+  "30e93bf0-122a-47ee-972e-18e6e96de4e6": {
+    "author": "Christian Tumalan",
+    "date": "October 24, 2026",
+    "scope": "Public website quick look. I read the homepage, Browse, the owner introduction and Support. I applied the Tools & Equipment category filter and followed List an item to its account gate. I did not create an account, list an item, contact an owner, book or pay for a rental, submit a deposit, upload identification, or test messaging, verification, payouts or disputes.",
+    "headline": "Give a first visitor a clear next step when their rental search is empty.",
+    "notes": [
+      {
+        "title": "What helps explain the idea",
+        "text": "The homepage separates browsing rentals from renting out an item. The owner page then explains listing, approving requests, pickup and completion in four steps, and states that account verification is optional before listing. That gives owners a clearer introduction before the account gate. These are explanations I read, not rental or payment behavior I validated."
+      },
+      {
+        "title": "One improvement I would try first",
+        "text": "The public homepage and unfiltered Browse view showed one listing titled RentalPlace controlled LIVE payment acceptance. After I applied Tools & Equipment, the result was Nothing nearby yet. Try expanding your search. At that point I could change the search text or category, but there was no visible area or radius control to expand. I would keep internal payment-test listings out of ordinary discovery and make the empty result specific, with a clear reset or alternative category and an explanation of where the marketplace is starting. That would help someone distinguish an early marketplace from a search that did not work."
+      },
+      {
+        "title": "A useful first test",
+        "text": "Ask a visitor without an account to find a tool they would rent for a weekend. If no real item is available, see whether they can explain what area is covered and identify the next useful action without help. Separately ask an owner to read Start Renting Out Items and describe what happens before and after approval. Stop before any actual rental, deposit or payment unless that transaction has been deliberately arranged."
+      }
+    ]
+  },
   "dc9d0ca3-def4-443b-b68a-87030835433f": {
     "author": "Christian Tumalan",
     "date": "October 24, 2026",

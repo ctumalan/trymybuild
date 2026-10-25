@@ -2,6 +2,26 @@
 // never in the public catalog or client assets. The invitation route checks its
 // signed link and lifecycle before rendering these notes.
 const reviews = {
+  "b4063a70-55b1-4268-8002-cecf0d7c50a1": {
+    "author": "Christian Tumalan",
+    "date": "October 24, 2026",
+    "scope": "Public website and MCP documentation quick look. I read the homepage, the MCP quickstart, the tool catalog and the published freshness schedule. I did not connect an MCP client, create an account, call the server, validate venue or event accuracy, inspect closed-venue handling, or test the account-gated search, saves or itinerary tools.",
+    "headline": "Turn the one-line MCP setup into a two-minute smoke test.",
+    "notes": [
+      {
+        "title": "What helps explain the product",
+        "text": "The MCP page gives one remote URL, says the open discovery tools need no API key, and labels the search, saves and itinerary tools that require a free account. It also publishes the catalog refresh times and says unsupported markets return an honest zero. Those details make the boundary of the current service easier to understand. They are statements I read, not behavior I validated."
+      },
+      {
+        "title": "One improvement I would try first",
+        "text": "Directly below the config block, add one smallest-success example for an open tool such as get_happening_today: the input, a shortened expected response, and the expected response for a market that is not live. Then state that the account prompt appears only when a gated tool is called. That would let a tester separate installation friction from authentication, coverage and result-quality feedback before they report a problem."
+      },
+      {
+        "title": "A useful first test",
+        "text": "Ask a builder who has not used DayPlay to add the remote server, call one open tool for San Francisco, and try one unsupported market. Measure time to the first useful result and ask where they think any failure occurred. Stop before Google connection or gated tools unless authentication is the specific thing being tested."
+      }
+    ]
+  },
   "30e93bf0-122a-47ee-972e-18e6e96de4e6": {
     "author": "Christian Tumalan",
     "date": "October 24, 2026",

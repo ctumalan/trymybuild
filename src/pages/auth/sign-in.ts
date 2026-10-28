@@ -3,6 +3,7 @@ import { authReady, authMessage, cookieOptions, currentUser, env, workos } from 
 import { authChallenge } from '../../server/security.mjs';
 import { feedbackDestination } from '../../server/feedback-policy.mjs';
 import { signProof } from '../../server/account-security.mjs';
+import { captureAuthAttribution } from '../../server/analytics-attribution.mjs';
 
 export const GET: APIRoute = async context => {
   if (!authReady()) return authMessage('Account setup is being connected. You can explore every project while we finish.');
@@ -10,6 +11,7 @@ export const GET: APIRoute = async context => {
   const user = await currentUser(context);
   const reauth = context.url.searchParams.get('reauth') === '1' && destination === '/dashboard/security';
   if (user && !reauth) return context.redirect(destination, 302);
+  captureAuthAttribution(context,env('WORKOS_COOKIE_PASSWORD'));
   context.cookies.delete('cw_security_fresh', {path:'/'});
   context.cookies.delete('cw_security_challenge', {path:'/'});
   if (user && reauth) context.cookies.set('cw_security_challenge', signProof(user.id,'challenge',env('WORKOS_COOKIE_PASSWORD')), {...cookieOptions(context),maxAge:300});

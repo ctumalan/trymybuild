@@ -9,8 +9,10 @@ import {sendAccountSetupWelcome} from '../../server/welcome-email.mjs';
 import {pendingInvitations} from '../../server/pending-invitations';
 import {signedInvitation} from '../../server/listing-invitation-store';
 import {setupLanguage,invitationSetupPath} from '../../server/setup-language.mjs';
+import {takeAuthAttribution, queueSignupMeasurement} from '../../server/analytics-attribution.mjs';
 
 export const GET: APIRoute = async context => {
+  const attribution = takeAuthAttribution(context,env('WORKOS_COOKIE_PASSWORD'));
   const securityChallenge = context.cookies.get('cw_security_challenge')?.value;
   context.cookies.delete('cw_security_challenge', {path:'/'});
   context.cookies.delete('cw_security_fresh', {path:'/'});
@@ -35,6 +37,9 @@ export const GET: APIRoute = async context => {
     let member;
     if (databaseReady()) {member=await ensureMember(result.user);await claimGuestComments(context,database(),member.id);}
     context.cookies.set(SESSION_COOKIE, result.sealedSession, cookieOptions(context));
+    // Analytics must never prevent a successful account from reaching its destination.
+    let measureSignup = false;
+    try { measureSignup = queueSignupMeasurement(context,result.user.id,member?.created === true,attribution,env('WORKOS_COOKIE_PASSWORD'),Date.now(),destination) === true; } catch {}
     if (validProof(securityChallenge,result.user.id,'challenge',env('WORKOS_COOKIE_PASSWORD'))) {
       context.cookies.set('cw_security_fresh',signProof(result.user.id,'fresh',env('WORKOS_COOKIE_PASSWORD')), {...cookieOptions(context),maxAge:300});
     }
@@ -45,6 +50,6 @@ export const GET: APIRoute = async context => {
         return row?{title:row.title,path:invitationSetupPath(signedInvitation(row.id),language,true)}:undefined;
       }},{env}).catch(()=>console.warn('Account setup email could not be sent'));
     }
-    return context.redirect(destination, 303);
+    return context.redirect(measureSignup ? '/auth/analytics-complete' : destination, 303);
   } catch { return authMessage('We could not complete sign-in. Please return to the site and try again.', 502); }
 };

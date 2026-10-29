@@ -97,3 +97,33 @@
 .invitation-native-detail > .public-detail-header > * { min-width:0; max-width:100%; }
 .invitation-native-detail .setup-language { margin:0; }
 .invitation-native-detail .invitation-setup-steps { margin:0; }
+
+/* Registration, saving and publication are independent milestones. */
+.invitation-stage-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; list-style:none; padding:0; margin:12px 0 18px; }
+.invitation-stage-list li { display:grid; grid-template-columns:25px minmax(0,1fr); align-items:center; gap:4px 7px; padding:12px 9px; border:1px solid #e4dce9; border-radius:12px; color:#766b7d; background:#faf8fc; font-size:.8rem; font-weight:650; }
+.invitation-stage-list li>span { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:#eee7f3; }
+.invitation-stage-list small { grid-column:2; font-size:.68rem; font-weight:400; }
+.invitation-stage-list .complete { color:#286543; border-color:#c8e3d1; background:#f0f8f3; }
+.invitation-stage-list .current { color:#62318c; border-color:#9b73bd; background:#f5eefb; }
+.invitation-progress-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:20px 0 14px; }
+.invitation-progress-summary>div { display:grid; gap:5px; padding:18px; border:1px solid #e5ddea; border-radius:14px; background:#fff; }
+.invitation-progress-summary strong { font-size:1.65rem; color:#53316e; }
+.invitation-progress-summary span { font-size:.88rem; font-weight:700; }
+.invitation-progress-summary small,.invitation-progress-explanation { color:#776b80; font-size:.75rem; line-height:1.5; }
+.invitation-progress-filters { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.invitation-progress-filters a { padding:8px 12px; border:1px solid #e4dbe9; border-radius:20px; text-decoration:none; color:#695774; background:#fff; font-size:.78rem; }
+.invitation-progress-filters [aria-current=page] { background:#efe5f8; border-color:#cbb3df; font-weight:700; }
+.admin-invitation-stages { display:flex!important; flex-wrap:wrap; gap:5px!important; margin-top:5px; }
+.admin-invitation-stages>span { display:inline-flex; align-items:center; padding:4px 7px; border-radius:7px; font-size:.65rem; line-height:1.4; background:#f2eef5; color:#786b82; }
+.admin-invitation-stages .complete { background:#e7f3eb; color:#286543; }
+.invitation-progress-list .admin-invitation-row { min-height:90px; }
+.invitation-progress-detail { margin:18px 0; }
+.invitation-progress-detail h2 { font-size:1.15rem; }
+.invitation-progress-detail p { line-height:1.6; font-size:.85rem; }
+.invitation-progress-detail label { display:grid; gap:6px; font-size:.8rem; }
+.invitation-progress-detail input { width:100%; box-sizing:border-box; }
+@media(max-width:600px) {
+ .invitation-progress-summary { gap:7px; }.invitation-progress-summary>div { padding:12px 9px; }.invitation-progress-summary strong { font-size:1.35rem; }.invitation-progress-summary span { font-size:.74rem; }.invitation-progress-summary small { font-size:.65rem; }
+ .invitation-progress-list .admin-invitation-row { padding:13px 10px; gap:8px; }.invitation-progress-list .admin-status { justify-self:start; white-space:normal; }
+ .invitation-stage-list { gap:5px; }.invitation-stage-list li { padding:10px 6px; grid-template-columns:1fr; justify-items:start; font-size:.74rem; }.invitation-stage-list small { grid-column:1; font-size:.63rem; }
+}

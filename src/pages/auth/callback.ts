@@ -6,7 +6,7 @@ import {claimGuestComments} from '../../server/guest-comments';
 import { feedbackDestination } from '../../server/feedback-policy.mjs';
 import { signProof, validProof } from '../../server/account-security.mjs';
 import {sendAccountSetupWelcome} from '../../server/welcome-email.mjs';
-import {pendingInvitations} from '../../server/pending-invitations';
+import {pendingInvitations,resumeInvitationDestination} from '../../server/pending-invitations';
 import {signedInvitation} from '../../server/listing-invitation-store';
 import {setupLanguage,invitationSetupPath} from '../../server/setup-language.mjs';
 import {takeAuthAttribution, queueSignupMeasurement} from '../../server/analytics-attribution.mjs';
@@ -16,7 +16,7 @@ export const GET: APIRoute = async context => {
   const securityChallenge = context.cookies.get('cw_security_challenge')?.value;
   context.cookies.delete('cw_security_challenge', {path:'/'});
   context.cookies.delete('cw_security_fresh', {path:'/'});
-  const destination = feedbackDestination(context.cookies.get('cw_auth_destination')?.value);
+  let destination = feedbackDestination(context.cookies.get('cw_auth_destination')?.value);
   context.cookies.delete('cw_auth_destination', { path: '/' });
   const expected = context.cookies.get('cw_auth_state')?.value;
   const verifier = context.cookies.get('cw_auth_verifier')?.value;
@@ -36,6 +36,7 @@ export const GET: APIRoute = async context => {
     if (!result.sealedSession) return authMessage('We could not complete sign-in. Please try again.', 502);
     let member;
     if (databaseReady()) {member=await ensureMember(result.user);await claimGuestComments(context,database(),member.id);}
+    if(member){try{destination=await resumeInvitationDestination(database(),result.user,destination,context);}catch{/* Keep the original destination if recovery is unavailable. */}}
     context.cookies.set(SESSION_COOKIE, result.sealedSession, cookieOptions(context));
     // Analytics must never prevent a successful account from reaching its destination.
     let measureSignup = false;

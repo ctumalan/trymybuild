@@ -1,3 +1,4 @@
+import {invitationProgress,progressLabel} from '../src/server/invitation-progress.mjs';
 import {validSlug} from '../src/server/feedback-policy.mjs';
 import {submit} from '../src/server/listing-service.mjs';
 import {publishReadiness} from '../src/server/listing-policy.mjs';
@@ -21,9 +22,12 @@ Object.assign(scope,moduleFixture('src/server/workspace.ts',['workspace'],scope)
 Object.assign(scope,moduleFixture('src/server/listing-invitation-view.ts',['invitationFields','invitationPreview','invitationAssets'],scope));
 Object.assign(scope,moduleFixture('src/server/project-ui.ts',['discoveryCard'],scope));
 Object.assign(scope,moduleFixture('src/server/project-detail-ui.ts',['projectDetailContent','projectDetailTitle','projectTheme','projectReviewCard'],scope));
+Object.assign(scope,moduleFixture('src/server/invitation-progress-view.ts',['creatorInvitationProgress','adminProgressStages','adminProgressDetail'],{...scope,progressLabel}));
 Object.assign(scope,moduleFixture('src/server/invitation-catalog-view.ts',['invitationCatalogPage'],scope));
 scope.listPublished=async()=>['stackscout','dayframe','packlight','mealmap'].map((slug,i)=>({slug,name:['StackScout','DayFrame','PackLight','MealMap'][i],summary:'A practical tool for everyday life.',category:['Technology','Productivity','Travel','Food & home'][i],price:'Free',url:'https://example.invalid/'+slug,preview:'/assets/previews/'+slug+'.png',creator:{name:'TryMyBuild Studio',slug:'creatorworks-studio'}}));
-const db=mockDatabase({listing_invitations:[row]});let user=null,project=null;
+const tables={listing_invitations:[row],users:[{id:member,workos_user_id:'fixture-user',account_status:'active',created_at:new Date().toISOString()}],projects:[]};
+const db=mockDatabase(tables);
+scope.invitationProgress=invitationProgress;scope.progressLabel=progressLabel;scope.workos=()=>({userManagement:{listUsers:async({email})=>({data:email==='maker@example.invalid'?[{id:'fixture-user',email,emailVerified:true}]:[]})}});let user=null,project=null;
 scope.currentUser=async()=>user;scope.memberContext=async()=>({user:user||{email:'admin@example.invalid',emailVerified:true},member:{id:member},db,admin:true});
 const admin=moduleFixture('src/pages/admin/invitations.ts',['GET'],scope).GET;
 scope.database=()=>db;

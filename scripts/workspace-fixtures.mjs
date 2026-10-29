@@ -53,6 +53,7 @@ export function workspaceFixtures(){
  scope.feedbackQueue=async()=>[];
  tables.users=[{id:owner,account_status:'active'},{id:author,account_status:'active'}];
  scope.STUDIO={slug:'creatorworks-studio',name:'TryMyBuild Studio'};
+ Object.assign(scope,moduleFixture('src/server/invitation-progress-view.ts',['creatorInvitationProgress'],scope));
  Object.assign(scope,moduleFixture('src/server/public-profile.ts',['publicProfile'],scope));
  scope.listPublished=async()=>projects.filter(p=>p.listing_status==='published').map(p=>({...p,name:p.title,preview:p.preview_public_url||'/assets/previews/stackscout.png',url:'https://example.invalid',stage:'New',price:'Free',saveCount:6,reviewCount:3,recentCommentCount:3,presentation:{headline:p.headline,help:p.help_text,firstTry:p.first_try},creator:{name:'Sample Creator',slug:'sample-creator',initials:'SC',label:'Local sample creator',verified:false}}));
  scope.invitationImageUrl=(p,base)=>new URL('/assets/previews/stackscout.png',base).href;

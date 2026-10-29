@@ -78,6 +78,7 @@ test('feedback stays behind the invitation lifecycle checks and is below its app
  const scope={setupLanguage,invitationSetupPath,publishSetupPath,CWProjectView:globalThis.CWProjectView,invitationFeedback,listPublished:async()=>[],Response,invitationOpen,loadInvitation:async()=>row,currentUser:async()=>null,ensureMember:async()=>null,renderInvitationFeedback,invitationAssets:'',surface,e:String,unavailable:()=>new Response('Unavailable'),invitationFields:()=>'',invitationPreview:()=>'<article>App preview</article>'};
  Object.assign(scope,moduleFixture('src/server/project-ui.ts',['discoveryCard'],scope));
  Object.assign(scope,moduleFixture('src/server/project-detail-ui.ts',['projectDetailContent','projectDetailTitle','projectTheme','projectReviewCard'],scope));
+ Object.assign(scope,moduleFixture('src/server/invitation-progress-view.ts',['creatorInvitationProgress'],scope));
  Object.assign(scope,moduleFixture('src/server/invitation-catalog-view.ts',['invitationCatalogPage'],scope));
  const route=moduleFixture('src/pages/listing-invitation/[token].ts',['GET'],scope).GET;
  const request={params:{token:'fixture'},url:new URL('https://example.com/')};

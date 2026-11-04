@@ -6,7 +6,7 @@ import {e} from './feedback-ui';
 // A public preview token never grants access to another recipient's invitations.
 export async function pendingInvitations(db:any,user:any) {
  if(!user?.emailVerified||!user.email)return [];
- const result=await db.from('listing_invitations').select('id,title,created_at,expires_at,claimed_by,revoked_at')
+ const result=await db.from('listing_invitations').select('id,title,created_at,expires_at,renewed_at,claimed_by,revoked_at')
   .eq('recipient_email',user.email.trim().toLowerCase()).is('claimed_by',null).is('revoked_at',null)
   .order('created_at',{ascending:false}).limit(50);
  if(result.error)throw result.error;

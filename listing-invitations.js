@@ -47,12 +47,23 @@
   window.CWPanels.show(template.innerHTML,'project');window.dispatchEvent(new Event('cw-panel-ready'));
  };
  document.addEventListener('click',event=>{
+  const renew=event.target.closest('[data-renew-invitation]');
+  if(renew){event.preventDefault();void renewInvitation(renew);}
   if(event.target.closest('[data-invitation-open]')){event.preventDefault();openInvitationPanel();}
   if(event.target.closest('[data-invitation-edit]')){event.preventDefault();openInvitationPanel('claim');}
   if(event.target.closest('[data-invitation-review]')){event.preventDefault();cancelReviewArrival();document.querySelector('.cw-overlay #invitation-review')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
   const decline=event.target.closest('[data-decline-invitation]');
   if(decline){event.preventDefault();void declineInvitation(decline);}
  });
+ async function renewInvitation(button){
+  if(button.disabled)return;
+  const status=button.parentElement.querySelector('[data-renew-status]');button.disabled=true;status.textContent='Renewing invitation…';
+  try{
+   const r=await fetch('/api/admin/listing-invitations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'renew',id:button.dataset.renewInvitation,version:Number(button.dataset.version)})}),data=await r.json();
+   if(!r.ok)throw Error(data.error||'Renewal was not confirmed. Reload to check.');
+   location.reload();
+  }catch(error){status.textContent=error.message;button.disabled=false;}
+ }
  async function declineInvitation(button){
   if(button.disabled||!confirm('Remove this unlisted preview from TryMyBuild? This invitation link will stop working. Your own website will not be affected.'))return;
   const status=button.parentElement.querySelector('[data-decline-status]');button.disabled=true;status.textContent='Removing preview…';

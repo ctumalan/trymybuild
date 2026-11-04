@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {memberContext} from '../../../server/workspace';
 import {json,origin} from '../../../server/auth';
 import {sameOrigin} from '../../../server/security.mjs';
-import {normalizeInvitation,invitationOpen,INVITATION_TTL_MS} from '../../../server/listing-invitation.mjs';
+import {normalizeInvitation,invitationOpen,INVITATION_TTL_MS,INVITATION_RENEWAL_MS} from '../../../server/listing-invitation.mjs';
 import {signedInvitation,INVITATION_BUCKET} from '../../../server/listing-invitation-store';
 import {reencodeImage} from '../../../server/listing-store';
 import {validId} from '../../../server/feedback-policy.mjs';
@@ -17,6 +17,15 @@ export const POST:APIRoute=async context=>{
   const raw=await context.request.text();if(raw.length>12_000_000)return json({error:'That image is too large.'},413);
   const body=JSON.parse(raw);if(!validId(body.id))return json({error:'Reload this form before saving.'},400);
   const before=await m.db.from('listing_invitations').select('*').eq('id',body.id).eq('created_by',m.member.id).maybeSingle();if(before.error)throw before.error;
+  if(body.action==='renew'){
+   if(!Number.isSafeInteger(body.version))return json({error:'Reload before renewing this invitation.'},400);
+   if(!before.data||before.data.claimed_by||before.data.revoked_at||invitationOpen(before.data))return json({error:'Only expired, unclaimed invitations can be renewed.'},409);
+   const renewed=new Date(),expires=new Date(renewed.getTime()+INVITATION_RENEWAL_MS);
+   const r=await m.db.from('listing_invitations').update({renewed_at:renewed.toISOString(),expires_at:expires.toISOString(),lock_version:body.version+1,updated_at:renewed.toISOString()})
+    .eq('id',body.id).eq('created_by',m.member.id).eq('lock_version',body.version).is('claimed_by',null).is('revoked_at',null).select('id').maybeSingle();
+   if(r.error)throw r.error;
+   return r.data?json({ok:true,renewed:true,expiresAt:expires.toISOString()}):json({error:'The invitation changed. Reload to check.'},409);
+  }
   if(body.action==='revoke'){
    if(!Number.isSafeInteger(body.version))return json({error:'Reload before withdrawing this invitation.'},400);
    const r=await m.db.from('listing_invitations').update({revoked_at:new Date().toISOString(),lock_version:body.version+1,updated_at:new Date().toISOString()})

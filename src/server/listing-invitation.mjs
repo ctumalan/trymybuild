@@ -3,9 +3,15 @@ import { normalizeDraft } from './listing-policy.mjs';
 
 const ID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 export const INVITATION_TTL_MS = 11 * 24 * 60 * 60 * 1000;
+export const INVITATION_RENEWAL_MS = 14 * 24 * 60 * 60 * 1000;
 export const INVITATION_UNCONFIRMED_PRICE = 'Not confirmed';
 export function invitationExpiresAt(row) {
   const created = Date.parse(row?.created_at), stored = Date.parse(row?.expires_at);
+  if (row?.renewed_at != null) {
+    const renewed = Date.parse(row.renewed_at);
+    return Number.isFinite(created) && Number.isFinite(stored) && Number.isFinite(renewed) && renewed >= created
+      ? Math.min(stored, renewed + INVITATION_RENEWAL_MS) : NaN;
+  }
   return Number.isFinite(created) && Number.isFinite(stored)
     ? Math.min(stored, created + INVITATION_TTL_MS) : NaN;
 }

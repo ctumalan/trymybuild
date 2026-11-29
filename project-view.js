@@ -104,7 +104,7 @@ function renderDiscussion(region) {
 }
 function conversation(product, options = {}) {
  const posts = options.posts || [], id = esc(product.slug), reviewCount = Math.max(0,Number(product.communityReviewCount)||0);
-  return `<section class="project-conversation conversation-flow" data-conversation="${id}" data-review-total="${reviewCount}" aria-label="Conversation and feedback"><header class="conversation-flow-heading"><span class="conversation-flow-count"><span data-conversation-count>${posts.length}</span> comments</span><span class="conversation-flow-count">· <span data-feedback-count>${reviewCount}</span> <span data-review-count-label>${reviewCount===1?'firsthand review':'firsthand reviews'}</span></span></header><div data-review-evidence aria-live="polite">${reviewEvidenceMarkup({total:reviewCount,publicCount:0,reviews:[]})}</div><div class="conversation-feed" data-conversation-feed aria-live="polite">${options.loading !== false ? '<p class="conversation-empty">Loading conversation…</p>' : conversationFeed(posts)}</div>${options.composer || composer(product.slug)}<details class="conversation-feedback-inline" data-feedback-expand><summary>Tried the app? <strong>Give feedback →</strong></summary><div class="feedback-tab-intro"><h2>Share your experience</h2><p>Try the app, then share what worked and what could improve.</p></div><div data-inline-feedback data-feedback-slug="${id}"><p role="status">Loading feedback options…</p></div></details></section>`;
+  return `<section class="project-conversation conversation-flow" data-conversation="${id}" data-review-total="${reviewCount}" aria-label="Conversation and feedback"><header class="conversation-flow-heading"><span class="conversation-flow-count"><span data-conversation-count>${posts.length}</span> comments</span><span class="conversation-flow-count">· <span data-feedback-count>${reviewCount}</span> <span data-review-count-label>${reviewCount===1?'firsthand review':'firsthand reviews'}</span></span><span class="conversation-flow-count" data-impression-count></span></header><div data-review-evidence aria-live="polite">${reviewEvidenceMarkup({total:reviewCount,publicCount:0,reviews:[]})}</div><div class="conversation-feed" data-conversation-feed aria-live="polite">${options.loading !== false ? '<p class="conversation-empty">Loading conversation…</p>' : conversationFeed(posts)}</div>${options.composer || composer(product.slug)}<details class="conversation-feedback-inline" data-feedback-expand><summary>Tried the app? <strong>Give feedback →</strong></summary><div class="feedback-tab-intro"><h2>Share your experience</h2><p>Try the app, then share what worked and what could improve.</p></div><div data-inline-feedback data-feedback-slug="${id}"><p role="status">Loading feedback options…</p></div></details></section>`;
 }
 
 async function loadProjectConversation(region) {
@@ -131,6 +131,11 @@ function applyReviewEvidence(region,data) {
   const total=Math.max(0,Number(data.total)||0);region.dataset.reviewTotal=String(total);
   const count=region.querySelector('[data-feedback-count]');if(count){count.textContent=total;count.setAttribute('aria-label',`${total} ${total===1?'firsthand review':'firsthand reviews'}`);}
   const label=region.querySelector('[data-review-count-label]');if(label)label.textContent=total===1?'firsthand review':'firsthand reviews';
+  const impressionCount = region.querySelector('[data-impression-count]');
+  if (impressionCount) {
+    const impressions = (data.reviews || []).filter(review => review.attempt === 'not_tried').length;
+    impressionCount.textContent = `· ${impressions} first ${impressions === 1 ? 'impression' : 'impressions'}`;
+  }
   region.reviewEvidence=data;renderDiscussion(region);
   const evidence=region.querySelector('[data-review-evidence]');if(evidence)evidence.innerHTML=reviewEvidenceMarkup(data);
 }

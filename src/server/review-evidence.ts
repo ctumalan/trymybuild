@@ -51,8 +51,15 @@ async function eligibleFeedback(projectSlugs: string[], firstImpressions = false
 
 export async function reviewEvidenceCounts(projectSlugs: string[]) {
   const unique = [...new Set(projectSlugs.filter(Boolean))];
-  const counts = new Map(unique.map(slug => [slug, { total: 0, publicCount: 0 }]));
-  for (const row of await eligibleFeedback(unique)) {
+  const counts = new Map(unique.map(slug => [slug, { total: 0, publicCount: 0, firstImpressions: 0 }]));
+  const [firsthand, impressions] = await Promise.all([
+    eligibleFeedback(unique), eligibleFeedback(unique, true),
+  ]);
+  for (const row of impressions) {
+    const count = counts.get(row.project_slug);
+    if (count) count.firstImpressions += 1;
+  }
+  for (const row of firsthand) {
     const count = counts.get(row.project_slug);
     if (!count) continue;
     count.total += 1;

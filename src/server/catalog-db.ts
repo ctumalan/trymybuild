@@ -89,6 +89,7 @@ export function toClientProject(row: any, attributedBy: (row: any) => any, index
     recentOrder: 1000 - index,
     reviewCount: Number(row.publicComments)||0,
     communityReviewCount: Number(row.communityReviews)||0,
+    firstImpressionCount: Number(row.firstImpressions)||0,
     recentCommentCount: Number(row.recentComments)||0,
     saveCount,
   };
@@ -103,7 +104,7 @@ export async function listPublished() {
   const attributedBy = await attributions(db, data || []);
   const [activity,reviews]=await Promise.all([db.rpc('cw_public_activity'),reviewEvidenceCounts((data||[]).map((row:any)=>row.slug))]);if(activity.error)throw activity.error;
   const counts=new Map((activity.data||[]).map((r:any)=>[r.slug,r]));
-  return (data || []).map((row: any, i: number) => {const a:any=counts.get(row.slug);return toClientProject({...row,publicComments:a?.comments,communityReviews:reviews.get(row.slug)?.total,recentComments:a?.recent_comments}, attributedBy, i);});
+  return (data || []).map((row: any, i: number) => {const a:any=counts.get(row.slug);return toClientProject({...row,publicComments:a?.comments,communityReviews:reviews.get(row.slug)?.total,firstImpressions:reviews.get(row.slug)?.firstImpressions,recentComments:a?.recent_comments}, attributedBy, i);});
 }
 
 // One published listing by slug, or null. Used for shareable /?project=slug and detail hydration.
@@ -114,7 +115,7 @@ export async function getPublishedProject(slug: string) {
   if (!data) return null;
   const attributedBy = await attributions(db, [data]);
   const [activity,reviews]=await Promise.all([db.rpc('cw_public_activity'),reviewEvidenceCounts([slug])]);if(activity.error)throw activity.error;const a=activity.data?.find((r:any)=>r.slug===slug);
-  return toClientProject({...data,publicComments:a?.comments,communityReviews:reviews.get(slug)?.total,recentComments:a?.recent_comments}, attributedBy);
+  return toClientProject({...data,publicComments:a?.comments,communityReviews:reviews.get(slug)?.total,firstImpressions:reviews.get(slug)?.firstImpressions,recentComments:a?.recent_comments}, attributedBy);
 }
 
 // The raw project row for a slug (any status), for ownership-aware server logic.

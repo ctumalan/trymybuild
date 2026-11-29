@@ -25,6 +25,7 @@ test('review evidence counts eligible member reviews and exposes only published 
  assert.equal(result.reviews[1].attempt,'not_tried');
  assert.doesNotMatch(JSON.stringify(result),/Administrator review|remains private|unapproved impression/);
  const counts=await reviewEvidenceCounts(['sample','another-project']);
+ assert.equal(counts.get('sample').firstImpressions,1);assert.equal(counts.get('another-project').firstImpressions,0);
  assert.equal(counts.get('sample').total,2);assert.equal(counts.get('sample').publicCount,1);assert.equal(counts.get('another-project').total,0);
 });
 

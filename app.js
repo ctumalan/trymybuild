@@ -476,10 +476,12 @@ function homeCommunity() {
 }
 const openedCatalogApps = new Set();
 function catalogRow(product) {
+  const firsthand = product.communityReviewCount || 0;
+  const impressions = product.firstImpressionCount || 0;
   return `<article class="catalog-row future-card" data-catalog-project="${esc(product.slug)}" tabindex="-1">
     <div class="row-media"><button class="row-preview" data-product="${esc(product.slug)}" aria-label="View ${esc(product.name)} details"><img src="${esc(product.preview)}" alt="Preview of the ${esc(product.name)} website" loading="lazy" /></button></div>
     <div class="future-card-heading"><div class="future-card-copy"><p class="future-card-summary">${esc(product.summary)}</p><button class="row-title" data-product="${esc(product.slug)}">${esc(product.name)}</button><div class="future-card-creator"><span>By</span>${creatorLink(product, true)}</div><div class="future-card-meta"><span class="future-card-category">${esc(product.category)}</span><span class="price-badge">${esc(product.price)}</span></div></div></div>
-    <div class="future-card-foot"><div class="card-try-actions"><button type="button" class="primary-button" data-product="${esc(product.slug)}" aria-label="Explore ${esc(product.name)}">Explore app</button></div></div>
+    <div class="future-card-foot"><p class="card-feedback-counts"><span>${esc(firsthand)} firsthand ${firsthand === 1 ? 'review' : 'reviews'}</span> · <span>${esc(impressions)} first ${impressions === 1 ? 'impression' : 'impressions'}</span></p><div class="card-try-actions"><button type="button" class="primary-button" data-product="${esc(product.slug)}" aria-label="Explore ${esc(product.name)}">Explore app</button></div></div>
   </article>`;
 }
 
@@ -1661,7 +1663,7 @@ function hydrateCatalog(list) {
       price: p.price || 'Free', url: p.url, outcome: p.outcome || (p.presentation && p.presentation.headline) || '',
       video: p.video || '', note: p.note || '', preview: String(p.slug || '').startsWith('codexnest') ? '/assets/previews/codexnest.png' : p.preview, benefits: p.benefits || [],
       creatorSlug: (p.creator && p.creator.slug) || 'creator-' + p.slug, accessNote: p.accessNote || '',
-      reviewCount: p.reviewCount || 0, communityReviewCount: p.communityReviewCount || 0, saveCount: projectSaveCount(p), recentOrder: p.recentOrder != null ? p.recentOrder : (list.length - index),
+      reviewCount: p.reviewCount || 0, communityReviewCount: p.communityReviewCount || 0, firstImpressionCount: p.firstImpressionCount || 0, saveCount: projectSaveCount(p), recentOrder: p.recentOrder != null ? p.recentOrder : (list.length - index),
     });
     productBenefits[p.slug] = p.benefits || [];
     const pr = p.presentation || {};

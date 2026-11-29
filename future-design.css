@@ -750,7 +750,9 @@ a.secondary-button,.cw-main a.secondary-button { background: #f2edf8; color: #5e
 .future-card-meta > .price-badge { margin-left: auto; color: var(--ink); font-weight: 600; }
 .future-card-heading .creator-link.is-compact strong { font-size: .72rem; }
 .future-card-foot { display: block; margin-top: auto; padding: 0 16px 16px; border: 0; }
-.future-card-foot .card-feedback-counts { margin: 6px 0 0; font-size: .82rem; line-height: 1.45; color: #514958; }
+.future-card-foot .card-feedback-counts { display: inline-block; text-decoration: underline; text-underline-offset: .18em; margin: 6px 0 0; font-size: .82rem; line-height: 1.45; color: #514958; }
+.card-feedback-counts:hover, .card-feedback-counts:focus-visible { color: var(--ink); }
+#feedback.mealmap-after { scroll-margin-top: 5rem; }
 .card-feedback-counts span { white-space: nowrap; }
 .future-card-foot .card-try-actions { display: block; margin: 0; }
 .future-card-foot .card-try-actions .primary-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 46px; box-sizing: border-box; font-size: .9rem; border-radius: 10px; }

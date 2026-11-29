@@ -6,7 +6,7 @@ export function databaseReady() { return !!(env('SUPABASE_URL') && env('SUPABASE
 export function database() {
   return createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
 }
-export async function ensureMember(user: { id: string; firstName?: string | null; lastName?: string | null; email?: string | null; emailVerified?: boolean }) {
+export async function ensureMember(user: { id: string; firstName?: string | null; lastName?: string | null; email?: string | null; emailVerified?: boolean }, signupSource: string | null = null) {
   const db = database();
   const { data: existing, error: readError } = await db.from('users').select('id,system_role,account_status').eq('workos_user_id', user.id).maybeSingle();
   if (readError) throw new Error('Account lookup unavailable');
@@ -18,7 +18,7 @@ export async function ensureMember(user: { id: string; firstName?: string | null
     member = migrated.data;
   }
   if (!member) {
-    const { data, error } = await db.from('users').upsert({ workos_user_id: user.id }, { onConflict: 'workos_user_id', ignoreDuplicates: true }).select('id,system_role,account_status').maybeSingle();
+    const { data, error } = await db.from('users').upsert({ workos_user_id: user.id, ...(signupSource ? {signup_source:signupSource} : {}) }, { onConflict: 'workos_user_id', ignoreDuplicates: true }).select('id,system_role,account_status').maybeSingle();
     if (error) throw new Error('Account creation unavailable');
     member = data;
     created = !!data;

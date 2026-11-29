@@ -67,11 +67,11 @@ test('completion receipt renders only a neutral measurement page, is single-use,
  const response=await GET(c),html=await response.text();assert.match(html,/id="analytics-signup"/);assert.match(html,/Your account is ready/);assert.doesNotMatch(html,/u1|sealedSession|workos_user_id/);assert.equal(response.headers.get('cache-control'),'private, no-store');
  assert.equal((await GET(c)).headers.get('location'),'/');
 });
-function browser({consent='granted',search=query,path='/',local=new Map(),completion=null}={}){
+function browser({consent='granted',search=query,path='/',local=new Map(),completion=null,referrer='https://unassuming-pencil-60.authkit.app/private?email=secret'}={}){
  if(consent!==null)local.set('cw-analytics-consent',consent);
  let time=now,interval=null;const requests=[],scripts=[],listeners=new Map(),elements=[],cookies=new Map(),redirects=[];
  const storage={getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)};
- const document={visibilityState:'visible',referrer:'https://unassuming-pencil-60.authkit.app/private?email=secret',querySelector:s=>s==='#analytics-signup'&&completion?{textContent:JSON.stringify(completion)}:null,addEventListener:(name,fn)=>{const all=listeners.get(name)||[];all.push(fn);listeners.set(name,all);},createElement:tag=>{const e={tag,setAttribute(){},addEventListener(name,fn){this[name]=fn;},append(){},remove(){}};elements.push(e);return e;},head:{append:e=>scripts.push(e)},body:{append(){}}};
+ const document={visibilityState:'visible',referrer,querySelector:s=>s==='#analytics-signup'&&completion?{textContent:JSON.stringify(completion)}:null,addEventListener:(name,fn)=>{const all=listeners.get(name)||[];all.push(fn);listeners.set(name,all);},createElement:tag=>{const e={tag,setAttribute(){},addEventListener(name,fn){this[name]=fn;},append(){},remove(){}};elements.push(e);return e;},head:{append:e=>scripts.push(e)},body:{append(){}}};
  Object.defineProperty(document,'cookie',{get:()=>[...cookies].map(([k,v])=>k+'='+v).join('; '),set:value=>{const [pair,...attrs]=value.split(';'),[k,...v]=pair.split('=');if(attrs.some(a=>a.trim()==='Max-Age=0'))cookies.delete(k);else cookies.set(k,v.join('='));}});
  class FakeDate extends Date { static now(){return time;} }
  const c={Date:FakeDate,URL,URLSearchParams,localStorage:storage,location:{pathname:path,origin:'https://trymybuild.com',protocol:'https:',hostname:'trymybuild.com',search,replace:href=>redirects.push(href)},document,setInterval:fn=>(interval=fn,1),clearInterval:()=>{interval=null;},setTimeout(){},fetch:async(url,options)=>{requests.push([url,options]);return{json:async()=>({measurementId:'G-TEST'})};}};
@@ -102,4 +102,30 @@ test('new-account completion queues one attributed signup without nonce, identit
 });
 test('private dashboards never load Google Analytics or record private activity',async()=>{
  const b=browser({path:'/dashboard/messages',search:'?thread=private',completion:null});await b.settle();assert.equal(b.scripts.length,0);assert.equal(b.calls().length,0);assert.equal(b.requests.length,0);
+});
+
+test('new consent remembers only the first allowed source label and withdrawal clears it', async () => {
+ for (const [search,referrer,expected] of [
+  ['','https://www.google.com/search?q=private','Google'],
+  ['?utm_source=reddit','https://example.com/','Reddit'],
+  ['?utm_source=secret@example.com','','Other tagged link'],
+  ['','https://unlisted.example/private','Other referring site'],
+  ['','','Direct or unreported']
+ ]) {
+  const b=browser({consent:null,search,referrer,path:'/article'});
+  assert.equal(b.cookies.has('cw_signup_source'),false);
+  const panel=b.elements.find(e=>e.className==='analytics-choice');
+  panel.click({target:{closest:()=>({dataset:{consent:'granted'}})}});
+  const stored=b.cookies.get('cw_signup_source');
+  assert.equal(decodeURIComponent(stored),expected);
+  assert.equal(attribution.signupSource(context({cw_signup_source:stored,cw_analytics_consent:'granted'})),expected);
+  assert.equal(attribution.signupSource(context({cw_signup_source:stored})),null);
+  b.c.document.referrer='https://facebook.com';
+  panel.click({target:{closest:()=>({dataset:{consent:'granted'}})}});
+  assert.equal(b.cookies.get('cw_signup_source'),stored);
+  panel.click({target:{closest:()=>({dataset:{consent:'denied'}})}});
+  assert.equal(b.cookies.has('cw_signup_source'),false);
+  assert.equal(b.scripts.length,0);
+ }
+ assert.equal(attribution.signupSource(context({cw_signup_source:'some@example.com',cw_analytics_consent:'granted'})),null);
 });

@@ -70,6 +70,14 @@ export function takeSignupMeasurement(context, userId, secret, now = Date.now())
   // The opaque nonce stays in first-party storage for deduplication, never GA.
   return {attribution, nonce:value.nonce, destination:value.destination};
 }
+const signupSources = new Set(['Facebook ad','Instagram ad','YouTube ad','Facebook','Instagram','Google','Bing','DuckDuckGo','Reddit','YouTube','Email','LinkedIn','ChatGPT','Product Hunt','X','Creator invitation','Other tagged link','Other referring site','Direct or unreported']);
+export function signupSource(context) {
+  if (context.cookies.get(consentCookie)?.value !== 'granted') return null;
+  try {
+    const source = decodeURIComponent(context.cookies.get('cw_signup_source')?.value || '');
+    return signupSources.has(source) ? source : null;
+  } catch { return null; }
+}
 export function clearAnalyticsCookies(context) {
-  for (const name of [attributionCookie,consentCookie,authAttributionCookie,signupCookie]) context.cookies.delete(name,{path:'/'});
+  for (const name of ['cw_signup_source',attributionCookie,consentCookie,authAttributionCookie,signupCookie]) context.cookies.delete(name,{path:'/'});
 }

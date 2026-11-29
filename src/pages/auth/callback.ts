@@ -9,7 +9,7 @@ import {sendAccountSetupWelcome} from '../../server/welcome-email.mjs';
 import {pendingInvitations,resumeInvitationDestination} from '../../server/pending-invitations';
 import {signedInvitation} from '../../server/listing-invitation-store';
 import {setupLanguage,invitationSetupPath} from '../../server/setup-language.mjs';
-import {takeAuthAttribution, queueSignupMeasurement} from '../../server/analytics-attribution.mjs';
+import {signupSource,takeAuthAttribution, queueSignupMeasurement} from '../../server/analytics-attribution.mjs';
 
 export const GET: APIRoute = async context => {
   const attribution = takeAuthAttribution(context,env('WORKOS_COOKIE_PASSWORD'));
@@ -35,7 +35,7 @@ export const GET: APIRoute = async context => {
     if (!result.user.emailVerified) return authMessage('Please verify your email on the sign-in page before continuing.',403);
     if (!result.sealedSession) return authMessage('We could not complete sign-in. Please try again.', 502);
     let member;
-    if (databaseReady()) {member=await ensureMember(result.user);await claimGuestComments(context,database(),member.id);}
+    if (databaseReady()) {member=await ensureMember(result.user, signupSource(context));await claimGuestComments(context,database(),member.id);}
     if(member){try{destination=await resumeInvitationDestination(database(),result.user,destination,context);}catch{/* Keep the original destination if recovery is unavailable. */}}
     context.cookies.set(SESSION_COOKIE, result.sealedSession, cookieOptions(context));
     // Analytics must never prevent a successful account from reaching its destination.

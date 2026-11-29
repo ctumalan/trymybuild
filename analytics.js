@@ -35,6 +35,30 @@
     cookie('cw_analytics_attribution',JSON.stringify(value),Math.max(0,Math.floor((value.at + lifetime - Date.now())/1000)));
     return value;
   }
+  // Retain the first observed entry for seven days, without URLs or arbitrary tag values.
+  const publicEntry = /^\/(?:$|(?:article|projects|people|guides|listing-invitation)(?:\/|$))/.test(location.pathname);
+  function rememberSignupSource() {
+    if (!publicEntry || read() !== 'granted' || localStorage.getItem('cw-signup-source-consent') !== 'yes') return;
+    if (document.cookie.split(';').some(item => item.trim().startsWith('cw_signup_source='))) return;
+    const tags = {fb:'Facebook',facebook:'Facebook',ig:'Instagram',instagram:'Instagram',google:'Google',bing:'Bing',reddit:'Reddit',youtube:'YouTube',newsletter:'Email',email:'Email',linkedin:'LinkedIn',chatgpt:'ChatGPT',producthunt:'Product Hunt',x:'X',twitter:'X'};
+    const hosts = {'google.com':'Google','bing.com':'Bing','duckduckgo.com':'DuckDuckGo','facebook.com':'Facebook','instagram.com':'Instagram','reddit.com':'Reddit','youtube.com':'YouTube','linkedin.com':'LinkedIn','t.co':'X','x.com':'X','twitter.com':'X','chatgpt.com':'ChatGPT','producthunt.com':'Product Hunt'};
+    const tag = (params.get('utm_source') || '').toLowerCase();
+    let label;
+    if (landing) label = ({fb:'Facebook ad',ig:'Instagram ad',youtube:'YouTube ad'})[landing.source];
+    else if (tag) label = Object.hasOwn(tags,tag) ? tags[tag] : 'Other tagged link';
+    else if (/^\/listing-invitation\//.test(location.pathname)) label = 'Creator invitation';
+    else if (document.referrer) {
+      let ref;
+      try { ref = new URL(document.referrer); } catch { return; }
+      if (!['http:','https:'].includes(ref.protocol) || ref.origin === location.origin || ref.hostname.endsWith('.authkit.app')) return;
+      const host = Object.keys(hosts).find(domain => ref.hostname === domain || ref.hostname.endsWith('.' + domain));
+      label = host ? hosts[host] : 'Other referring site';
+    } else label = 'Direct or unreported';
+    cookie('cw_signup_source',label,lifetime / 1000);
+  }
+  function saveSourceIfAllowed() {
+    try { rememberSignupSource(); } catch { /* Optional storage may be disabled. */ }
+  }
   const allowedPage = () => location.pathname === '/' || !!completion;
   const safeLocation = () => location.origin + (completion ? '/auth/analytics-complete' : '/');
   function referrer() {
@@ -96,6 +120,8 @@
     const script = document.createElement('script'); script.src = 'https://www.googletagmanager.com/gtag/js?id=' + config.measurementId; script.async = true; document.head.append(script);
   }
   function revoke() {
+    cookie('cw_signup_source','',0);
+    try { localStorage.removeItem('cw-signup-source-consent'); } catch {}
     stopTimer(); clearAttribution(); cookie('cw_analytics_consent','',0);
     try { localStorage.removeItem(seenKey); } catch {}
     if (config?.measurementId) window['ga-disable-' + config.measurementId] = true;
@@ -106,24 +132,34 @@
   function choice() {
     document.querySelector('.analytics-choice')?.remove();
     const panel = document.createElement('section'); panel.className = 'analytics-choice'; panel.setAttribute('aria-label','Analytics preferences');
-    panel.innerHTML = '<strong>Help improve TryMyBuild</strong><p>Allow Google Analytics to measure visits, engagement, app-link submission attempts, and completed signups from our ads? Approved ad labels are remembered for seven days. Optional analytics stays off until you allow it.</p><button class="secondary-button" data-consent="denied">No thanks</button><button class="primary-button" data-consent="granted">Allow analytics</button><p><a href="/privacy">Privacy details</a></p>';
-    panel.addEventListener('click',e => { const value = e.target.closest('[data-consent]')?.dataset.consent; if (!value) return; set(value); panel.remove(); if (value === 'granted') start(); else revoke(); });
+    panel.innerHTML = '<strong>Help improve TryMyBuild</strong><p>Allow Google Analytics to measure visits, engagement, app-link submission attempts, and completed signups from our ads? If you allow analytics, TryMyBuild also remembers your first observed signup source for seven days and saves its label with a new account for private admin reporting. Optional analytics stays off until you allow it.</p><button class="secondary-button" data-consent="denied">No thanks</button><button class="primary-button" data-consent="granted">Allow analytics</button><p><a href="/privacy">Privacy details</a></p>';
+    panel.addEventListener('click',e => { const value = e.target.closest('[data-consent]')?.dataset.consent; if (!value) return; set(value); panel.remove(); if (value === 'granted') {
+      try { localStorage.setItem('cw-signup-source-consent','yes'); } catch {}
+      cookie('cw_analytics_consent','granted',365*24*60*60);
+      saveSourceIfAllowed(); start();
+    } else revoke(); });
     document.body.append(panel);
   }
   // Private pages retain their privacy controls, but never start Google Analytics.
-  if (!allowedPage()) { document.addEventListener('click',e => { if (e.target.closest('[data-analytics-settings]')) choice(); }); return; }
+  const needsSourceChoice = () => {
+    if (!read()) return true;
+    try { return read() === 'granted' && localStorage.getItem('cw-signup-source-consent') !== 'yes'; }
+    catch { return false; }
+  };
+  saveSourceIfAllowed();
+  if (!allowedPage()) { if (publicEntry && needsSourceChoice()) choice(); document.addEventListener('click',e => { if (e.target.closest('[data-analytics-settings]')) choice(); }); return; }
   if (completion && read() !== 'granted') { finish(); return; }
   if (read() === 'granted') { cookie('cw_analytics_consent','granted',365*24*60*60); currentCampaign = rememberCampaign(); }
   fetch('/api/analytics-config').then(r => r.json()).then(data => {
     config = data;
-    if (!/^G-[A-Z0-9]+$/.test(config.measurementId || '')) { finish(); return; }
+    if (!/^G-[A-Z0-9]+$/.test(config.measurementId || '')) { config = null; if (completion) { finish(); return; } }
     if (!completion) {
       const footer = document.createElement('div'); footer.className = 'privacy-controls';
       const button = document.createElement('button'); button.className = 'share-browse-link'; button.textContent = 'Analytics preferences'; button.onclick = choice; footer.append(button);
       (document.querySelector('.site-footer,.cw-legal-footer') || document.body).append(footer);
     }
-    if (!read()) { clearAttribution(); choice(); } else if (read() === 'granted') start(); else revoke();
-  }).catch(finish);
+    if (!read()) { clearAttribution(); choice(); } else if (read() === 'granted') { start(); if (!completion && needsSourceChoice()) choice(); } else revoke();
+  }).catch(() => { if (completion) finish(); else if (!read()) choice(); });
   document.addEventListener('click',e => {
     if (e.target.closest('[data-analytics-settings]')) { choice(); return; }
     if (!active || read() !== 'granted' || location.pathname !== '/') return;

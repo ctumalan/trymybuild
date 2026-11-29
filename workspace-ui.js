@@ -66,7 +66,7 @@
  window.CWPanels={open,show(html,kind){const template=document.createElement('template');template.innerHTML=html;show(template.content,kind);}};
  document.addEventListener('click',event=>{
   const link=event.target.closest('a[data-panel],a[href^="/projects/"],a[href^="/people/"],a[href^="/admin/project?"],a[href^="/dashboard/project?"]');
-  if(link&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){const url=new URL(link.href);if(allowed(url)){event.preventDefault();event.stopPropagation();const menu=link.closest('.account-menu');if(menu){menu.open=false;menu.querySelector('summary').focus();}open(url.href,url.pathname.startsWith('/people/')?'profile':'project');}}
+  if(link&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){const url=new URL(link.href);if(url.pathname.startsWith('/projects/')&&url.hash==='#feedback')return;if(allowed(url)){event.preventDefault();event.stopPropagation();const menu=link.closest('.account-menu');if(menu){menu.open=false;menu.querySelector('summary').focus();}open(url.href,url.pathname.startsWith('/people/')?'profile':'project');}}
   document.querySelectorAll('.inline-help[open],.project-actions[open],.cw-member-menu[open]').forEach(el=>{if(!el.contains(event.target))el.open=false;});
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'){const opened=[...document.querySelectorAll('.inline-help[open],.project-actions[open],.cw-member-menu[open]')];if(opened.length){event.preventDefault();opened.forEach(el=>el.open=false);opened.at(-1).querySelector('summary').focus();}}});

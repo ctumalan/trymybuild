@@ -26,14 +26,16 @@ type EligibleFeedback = {
   created_at: string;
 };
 
-async function eligibleFeedback(projectSlugs: string[]): Promise<EligibleFeedback[]> {
+async function eligibleFeedback(projectSlugs: string[], firstImpressions = false): Promise<EligibleFeedback[]> {
   if (!projectSlugs.length) return [];
   const db = database();
-  const feedback = await db.from('creator_feedback')
+  const query = db.from('creator_feedback')
     .select('author_user_id,project_slug,attempt,focus,message,visibility,moderation_status,created_at')
-    .in('project_slug', projectSlugs)
-    .neq('moderation_status', 'hidden')
-    .neq('attempt', 'not_tried')
+    .in('project_slug', projectSlugs);
+  const eligibleQuery = firstImpressions
+    ? query.eq('attempt', 'not_tried').eq('visibility', 'public').eq('moderation_status', 'published')
+    : query.neq('attempt', 'not_tried').neq('moderation_status', 'hidden');
+  const feedback = await eligibleQuery
     .order('created_at', { ascending: false })
     .limit(5000);
   if (feedback.error) throw feedback.error;
@@ -42,7 +44,7 @@ async function eligibleFeedback(projectSlugs: string[]): Promise<EligibleFeedbac
   const members = await db.from('users').select('id,system_role,account_status').in('id', authorIds);
   if (members.error) throw members.error;
   const eligibleIds = new Set((members.data || [])
-    .filter(member => member.account_status === 'active' && member.system_role !== 'admin')
+    .filter(member => member.account_status === 'active' && (firstImpressions || member.system_role !== 'admin'))
     .map(member => member.id));
   return (feedback.data || []).filter(row => eligibleIds.has(row.author_user_id));
 }
@@ -67,10 +69,13 @@ export async function reviewEvidence(projectSlug: string): Promise<ReviewEvidenc
   if (project.error) throw project.error;
   if (!project.data) return { total: 0, publicCount: 0, reviews: [] };
 
-  const eligible = await eligibleFeedback([projectSlug]);
-  if (!eligible.length) return { total: 0, publicCount: 0, reviews: [] };
+  const [eligible, impressions] = await Promise.all([
+    eligibleFeedback([projectSlug]),
+    eligibleFeedback([projectSlug], true),
+  ]);
   const published = eligible.filter(row => row.visibility === 'public' && row.moderation_status === 'published');
-  const publicAuthorIds = [...new Set(published.map(row => row.author_user_id))];
+  const visible = [...published, ...impressions];
+  const publicAuthorIds = [...new Set(visible.map(row => row.author_user_id))];
   const profiles = publicAuthorIds.length
     ? await db.from('profiles').select('user_id,display_name,avatar_path').in('user_id', publicAuthorIds)
     : { data: [], error: null };
@@ -80,7 +85,7 @@ export async function reviewEvidence(projectSlug: string): Promise<ReviewEvidenc
   return {
     total: eligible.length,
     publicCount: published.length,
-    reviews: published.map(row => {
+    reviews: visible.map(row => {
       const profile: any = byAuthor.get(row.author_user_id);
       return {
         author: profile?.display_name || 'TryMyBuild member',

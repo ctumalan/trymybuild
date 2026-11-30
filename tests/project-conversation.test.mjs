@@ -68,6 +68,40 @@ test('failed loading offers retry and successful loading filters to the current 
  await c.CWProjectView.loadProjectConversation(region);assert.equal(count.textContent,1);assert.match(feed.innerHTML,/Visible/);assert.doesNotMatch(feed.innerHTML,/Other app/);
 });
 
+test('the catalog drawer loads a public first impression even with no firsthand reviews', async () => {
+ const feed = {}, impressionCount = {}, commentCount = {};
+ const region = {
+  isConnected: true,
+  dataset: {conversation: 'example'},
+  querySelector: selector => ({
+   '[data-conversation-feed]': feed,
+   '[data-impression-count]': impressionCount,
+   '[data-conversation-count]': commentCount,
+  })[selector],
+ };
+ const requests = [];
+ const c = setup({fetch: async url => {
+  requests.push(url);
+  const data = url.startsWith('/api/reviews')
+   ? {total: 0, publicCount: 0, reviews: [{attempt: 'not_tried', message: 'My first impression'}]}
+   : {posts: []};
+  return {ok: true, json: async () => data};
+ }});
+ c.window.CW_SERVER = true;
+ vm.runInContext(source, c);
+ const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+ vm.runInContext(app.slice(app.indexOf('function mountDrawerConversation('), app.indexOf('function projectPanel(')), c);
+ const root = {querySelector: () => region};
+ c.mountDrawerConversation(root);
+ c.mountDrawerConversation(root);
+ await new Promise(resolve => setImmediate(resolve));
+ assert.deepEqual(requests.sort(), ['/api/experiences?project=example', '/api/reviews?project=example']);
+ assert.equal(impressionCount.textContent, '· 1 first impression');
+ assert.match(feed.innerHTML, /My first impression/);
+ assert.equal(region.dataset.reviewTotal, '0');
+ assert.match(c.CWProjectView.conversation({slug: 'example', firstImpressionCount: 1}), /data-impression-count>· 1 first impression</);
+});
+
 test('structured feedback mounts when expanded, without a tab or eager form load',()=>{
  const events={},mounts=[],inline={},feed={},count={};
  const expander={open:false,matches:s=>s==='[data-feedback-expand]',querySelector:()=>inline};

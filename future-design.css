@@ -750,6 +750,9 @@ a.secondary-button,.cw-main a.secondary-button { background: #f2edf8; color: #5e
 .future-card-meta > .price-badge { margin-left: auto; color: var(--ink); font-weight: 600; }
 .future-card-heading .creator-link.is-compact strong { font-size: .72rem; }
 .future-card-foot { display: block; margin-top: auto; padding: 0 16px 16px; border: 0; }
+.future-card-foot .card-feedback-counts { display: inline-flex; flex-wrap: wrap; gap: 2px 6px; line-height: 1.45; text-decoration: none; text-underline-offset: .18em; }
+.future-card-foot .card-feedback-counts:hover, .future-card-foot .card-feedback-counts:focus-visible { color: var(--ink); text-decoration: underline; }
+#feedback.mealmap-after { scroll-margin-top: 5rem; }
 .future-card-foot .card-try-actions { display: block; margin: 0; }
 .future-card-foot .card-try-actions .primary-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 46px; box-sizing: border-box; font-size: .9rem; border-radius: 10px; }
 
@@ -2289,6 +2292,7 @@ body.public-site #app[tabindex="-1"]:focus { outline:none; }
 .conversation-flow-heading { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px; }
 .conversation-flow-heading h2 { margin:0; font:600 1rem/1.4 "Inter",Arial,sans-serif; letter-spacing:0; }
 .conversation-flow-count { font-size:.75rem; color:#786c80; }
+.conversation-flow-count:empty { display:none; }
 .conversation-flow .conversation-post { gap:8px; margin-bottom:10px; }
 .conversation-flow .conversation-bubble { background:#f1f2f4; border:0; border-radius:16px; padding:9px 12px; }
 .conversation-flow .conversation-bubble p { font-size:.875rem; line-height:1.5; margin:4px 0 0; }

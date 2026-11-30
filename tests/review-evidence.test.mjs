@@ -9,6 +9,9 @@ test('review evidence counts eligible member reviews and exposes only published 
   {author_user_id:'admin',project_slug:'sample',attempt:'completed',focus:'results',message:'Administrator review.',visibility:'public',moderation_status:'published',created_at:'2026-10-08T08:00:00Z'},
   {author_user_id:'observer',project_slug:'sample',attempt:'not_tried',focus:'explanation',message:'I did not try the app.',visibility:'public',moderation_status:'published',created_at:'2026-10-08T07:00:00Z'},
  ];
+ for(const [visibility,moderation_status] of [['private','published'],['public','pending'],['public','hidden']]) {
+  rows.push({...rows[3],visibility,moderation_status,message:'unapproved impression'});
+ }
  const db=mockDatabase({
   projects:[{slug:'sample',listing_status:'published'}],creator_feedback:rows,
   users:[{id:'member-public',system_role:'member',account_status:'active'},{id:'member-private',system_role:'member',account_status:'active'},{id:'admin',system_role:'admin',account_status:'active'},{id:'observer',system_role:'member',account_status:'active'}],
@@ -16,10 +19,13 @@ test('review evidence counts eligible member reviews and exposes only published 
  });
  const {reviewEvidence,reviewEvidenceCounts}=moduleFixture('src/server/review-evidence.ts',['reviewEvidence','reviewEvidenceCounts'],{database:()=>db});
  const result=await reviewEvidence('sample');
- assert.equal(result.total,2);assert.equal(result.publicCount,1);assert.equal(result.reviews.length,1);
+ assert.equal(result.total,2);assert.equal(result.publicCount,1);assert.equal(result.reviews.length,2);
  assert.deepEqual({...result.reviews[0]},{author:'Public Reviewer',avatar:'/avatar.png',attempt:'completed',focus:'ease',message:rows[0].message,createdAt:rows[0].created_at});
- assert.doesNotMatch(JSON.stringify(result),/Administrator review|remains private|did not try/);
+ assert.equal(result.reviews[1].message,rows[3].message);
+ assert.equal(result.reviews[1].attempt,'not_tried');
+ assert.doesNotMatch(JSON.stringify(result),/Administrator review|remains private|unapproved impression/);
  const counts=await reviewEvidenceCounts(['sample','another-project']);
+ assert.equal(counts.get('sample').firstImpressions,1);assert.equal(counts.get('another-project').firstImpressions,0);
  assert.equal(counts.get('sample').total,2);assert.equal(counts.get('sample').publicCount,1);assert.equal(counts.get('another-project').total,0);
 });
 

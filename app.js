@@ -481,7 +481,7 @@ function catalogRow(product) {
   return `<article class="catalog-row future-card" data-catalog-project="${esc(product.slug)}" tabindex="-1">
     <div class="row-media"><button class="row-preview" data-product="${esc(product.slug)}" aria-label="View ${esc(product.name)} details"><img src="${esc(product.preview)}" alt="Preview of the ${esc(product.name)} website" loading="lazy" /></button></div>
     <div class="future-card-heading"><div class="future-card-copy"><p class="future-card-summary">${esc(product.summary)}</p><button class="row-title" data-product="${esc(product.slug)}">${esc(product.name)}</button><div class="future-card-creator"><span>By</span>${creatorLink(product, true)}</div><div class="future-card-meta"><span class="future-card-category">${esc(product.category)}</span><span class="price-badge">${esc(product.price)}</span></div></div></div>
-    <div class="future-card-foot"><a class="card-feedback-counts" href="/projects/${esc(encodeURIComponent(product.slug))}#feedback"><span>${esc(firsthand)} firsthand ${firsthand === 1 ? 'review' : 'reviews'}</span> · <span>${esc(impressions)} first ${impressions === 1 ? 'impression' : 'impressions'}</span></a><div class="card-try-actions"><button type="button" class="primary-button" data-product="${esc(product.slug)}" aria-label="Explore ${esc(product.name)}">Explore app</button></div></div>
+    <div class="future-card-foot"><a class="card-feedback-counts conversation-flow-count" href="/projects/${esc(encodeURIComponent(product.slug))}#feedback"><span>${esc(firsthand)} firsthand ${firsthand === 1 ? 'review' : 'reviews'}</span> ${impressions ? `<span>· ${esc(impressions)} first ${impressions === 1 ? 'impression' : 'impressions'}</span>` : ''}</a><div class="card-try-actions"><button type="button" class="primary-button" data-product="${esc(product.slug)}" aria-label="Explore ${esc(product.name)}">Explore app</button></div></div>
   </article>`;
 }
 
@@ -714,8 +714,8 @@ function projectDetailContent(product, preview = false, disabledLaunch = false) 
 function projectConversation(product) {
   return CWProjectView.conversation(product, {posts:state.communityPosts.filter(post=>post.projectSlug===product.slug), loading:!!window.CW_SERVER, composer:projectCommentComposer(product,false,'conversation-')});
 }
-function loadProjectConversation(root = document.querySelector('.detail-overlay')) {
-  if (window.CW_SERVER) return CWProjectView.loadProjectConversation(root?.querySelector('[data-conversation]'));
+function mountDrawerConversation(root = document.querySelector('.detail-overlay')) {
+  if (window.CW_SERVER) CWProjectView.mountProjectConversation(root?.querySelector('[data-conversation]'));
 }
 function projectPanel(product) {
   return `<main class="recipient-main project-detail-content invitation-detail mealmap-detail" data-showcase-theme="${CWProjectView.theme(product)}" data-public-project="${esc(product.slug)}"><header class="public-detail-header">${CWProjectView.title(product)}</header>${projectDetailContent(product)}<div class="mealmap-after">${projectConversation(product)}</div>${similarSection(product)}</main>`;
@@ -790,7 +790,7 @@ function openProductDetail(product, trigger) {
     state.selected = product;
     current.outerHTML = detailDrawer(product);
     CWProjectView.mountGuidanceTyping(document.querySelector('.detail-overlay'));
-    void loadProjectConversation();
+    mountDrawerConversation();
     document.querySelector('.detail-back')?.focus({preventScroll:true});
     return;
   }
@@ -801,7 +801,7 @@ function openProductDetail(product, trigger) {
   detailScrollY = window.scrollY;
   document.body.insertAdjacentHTML("beforeend", detailDrawer(product));
   CWProjectView.mountGuidanceTyping(document.querySelector('.detail-overlay'));
-  void loadProjectConversation();
+  mountDrawerConversation();
   document.body.classList.add("is-dialog-open");
   window.CWDrawerState.lock('catalog', {inertBackground:true});
   document.querySelector(".detail-close")?.focus({preventScroll:true});
@@ -814,7 +814,7 @@ function backProductDetail() {
   state.selected = previous.product;
   current.outerHTML = detailDrawer(previous.product);
   CWProjectView.mountGuidanceTyping(document.querySelector('.detail-overlay'));
-  void loadProjectConversation();
+  mountDrawerConversation();
   document.querySelector('.detail-scroll').scrollTop = previous.scrollTop;
   (document.querySelector('.detail-back') || document.querySelector('.detail-close'))?.focus({preventScroll:true});
 }
@@ -1522,7 +1522,7 @@ document.addEventListener("click", async event => {
     if(product)trackCategoryInterest(product.category);
     if (product && productButton.closest('.cw-overlay')) {
       window.CWPanels.show(projectPanel(product), 'project');
-      void loadProjectConversation([...document.querySelectorAll('.cw-overlay [data-public-project]')].at(-1));
+      mountDrawerConversation([...document.querySelectorAll('.cw-overlay [data-public-project]')].at(-1));
       return;
     }
     if (state.route !== "discover") { state.route = "discover"; state.category = "All"; state.query = ""; render(); }

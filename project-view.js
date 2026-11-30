@@ -102,9 +102,12 @@ function renderDiscussion(region) {
  const feed=region.querySelector('[data-conversation-feed]');if(!feed)return;
  feed.innerHTML=discussionFeed(region.conversationPosts||[],region.reviewEvidence?.reviews||[])+(region.conversationError?'<p class="conversation-empty">Comments couldn’t load. <button type="button" class="text-button" data-conversation-retry>Try again</button></p>':'');
 }
+function impressionCountLabel(count) {
+  return count > 0 ? `· ${count} first ${count === 1 ? 'impression' : 'impressions'}` : '';
+}
 function conversation(product, options = {}) {
  const posts = options.posts || [], id = esc(product.slug), reviewCount = Math.max(0,Number(product.communityReviewCount)||0);
-  return `<section class="project-conversation conversation-flow" data-conversation="${id}" data-review-total="${reviewCount}" aria-label="Conversation and feedback"><header class="conversation-flow-heading"><span class="conversation-flow-count"><span data-conversation-count>${posts.length}</span> comments</span><span class="conversation-flow-count">· <span data-feedback-count>${reviewCount}</span> <span data-review-count-label>${reviewCount===1?'firsthand review':'firsthand reviews'}</span></span><span class="conversation-flow-count" data-impression-count></span></header><div data-review-evidence aria-live="polite">${reviewEvidenceMarkup({total:reviewCount,publicCount:0,reviews:[]})}</div><div class="conversation-feed" data-conversation-feed aria-live="polite">${options.loading !== false ? '<p class="conversation-empty">Loading conversation…</p>' : conversationFeed(posts)}</div>${options.composer || composer(product.slug)}<details class="conversation-feedback-inline" data-feedback-expand><summary>Tried the app? <strong>Give feedback →</strong></summary><div class="feedback-tab-intro"><h2>Share your experience</h2><p>Try the app, then share what worked and what could improve.</p></div><div data-inline-feedback data-feedback-slug="${id}"><p role="status">Loading feedback options…</p></div></details></section>`;
+  return `<section class="project-conversation conversation-flow" data-conversation="${id}" data-review-total="${reviewCount}" aria-label="Conversation and feedback"><header class="conversation-flow-heading"><span class="conversation-flow-count"><span data-conversation-count>${posts.length}</span> comments</span><span class="conversation-flow-count">· <span data-feedback-count>${reviewCount}</span> <span data-review-count-label>${reviewCount===1?'firsthand review':'firsthand reviews'}</span></span><span class="conversation-flow-count" data-impression-count>${impressionCountLabel(Number(product.firstImpressionCount))}</span></header><div data-review-evidence aria-live="polite">${reviewEvidenceMarkup({total:reviewCount,publicCount:0,reviews:[]})}</div><div class="conversation-feed" data-conversation-feed aria-live="polite">${options.loading !== false ? '<p class="conversation-empty">Loading conversation…</p>' : conversationFeed(posts)}</div>${options.composer || composer(product.slug)}<details class="conversation-feedback-inline" data-feedback-expand><summary>Tried the app? <strong>Give feedback →</strong></summary><div class="feedback-tab-intro"><h2>Share your experience</h2><p>Try the app, then share what worked and what could improve.</p></div><div data-inline-feedback data-feedback-slug="${id}"><p role="status">Loading feedback options…</p></div></details></section>`;
 }
 
 async function loadProjectConversation(region) {
@@ -134,7 +137,7 @@ function applyReviewEvidence(region,data) {
   const impressionCount = region.querySelector('[data-impression-count]');
   if (impressionCount) {
     const impressions = (data.reviews || []).filter(review => review.attempt === 'not_tried').length;
-    impressionCount.textContent = `· ${impressions} first ${impressions === 1 ? 'impression' : 'impressions'}`;
+    impressionCount.textContent = impressionCountLabel(impressions);
   }
   region.reviewEvidence=data;renderDiscussion(region);
   const evidence=region.querySelector('[data-review-evidence]');if(evidence)evidence.innerHTML=reviewEvidenceMarkup(data);
@@ -152,7 +155,7 @@ async function loadProjectReviews(region) {
     if(region.isConnected&&region.reviewRequest===request)applyReviewEvidence(region,data);
   } catch { /* Keep the server-provided aggregate when public evidence is unavailable. */ }
 }
-globalThis.CWProjectView = {theme,title,hero,video,reviewCard, conversation, conversationFeed, discussionFeed, loadProjectConversation, loadProjectReviews, recordCommunityReview, applyReviewEvidence, mountGuidanceTyping};
+globalThis.CWProjectView = {theme,title,hero,video,reviewCard, conversation, conversationFeed, discussionFeed, loadProjectConversation, loadProjectReviews, recordCommunityReview, applyReviewEvidence, mountGuidanceTyping, mountProjectConversation};
 if (typeof document === 'undefined') return;
 document.addEventListener('click', event => {
  const launch = event.target.closest('[data-preview-launch]');
@@ -182,9 +185,8 @@ document.addEventListener('toggle', event => {
  if(expander.matches?.('[data-feedback-expand]')&&expander.open)
   void window.CWGuidedFeedback?.mountInline(expander.querySelector('[data-inline-feedback]'));
 },true);
-function hydrate() {
- mountGuidanceTyping();
- document.querySelectorAll('[data-public-project] [data-conversation]').forEach(region => {
+function mountProjectConversation(region) {
+  if (!region) return;
   if (region.dataset.conversationReady) return;
   region.dataset.conversationReady = 'true';
   try {
@@ -196,7 +198,10 @@ function hydrate() {
   void loadProjectConversation(region);void loadProjectReviews(region);
   const expander=region.querySelector('[data-feedback-expand]');
   if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('invite')==='1'&&expander)expander.open=true;
- });
+}
+function hydrate() {
+ mountGuidanceTyping();
+ document.querySelectorAll('[data-public-project] [data-conversation]').forEach(mountProjectConversation);
 }
 const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function typeGuidance(section){

@@ -78,7 +78,7 @@ test('discovery gives heading, categories, and the wish action separate zones',(
  assert.match(app,/class="catalog-first-apps-sticker"[^>]*><span>Explore the first apps<\/span><svg class="catalog-first-apps-arrow"/);
  assert.match(app,/aria-describedby="catalog-first-apps-sticker"/);
  assert.doesNotMatch(app,/<aside class="filter-panel">/);
- assert.match(app,/\$\{discoveryHero\(\)\}<div id="home-panel"[\s\S]*\$\{catalogCategoryNavigation\(\)\}/);
+ assert.match(app,/\$\{discoveryHero\(\)\}<section id="home-panel" class="homepage-catalog"[\s\S]*\$\{catalogHeading\}[\s\S]*\$\{catalogCategoryNavigation\(\)\}/);
  assert.doesNotMatch(app,/class="catalog-filter-menu"/);
  assert.match(app,/Missing an app\?<br>Start the idea\./);
  assert.match(future,/\.discovery-categories \{[^}]*border-block/);

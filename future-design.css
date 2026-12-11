@@ -3044,28 +3044,32 @@ body.invitation-page .project-detail-content,
 }
 .cw-overlay.profile-panel .creator-profile-card { background:transparent; }
 
-/* Keep category navigation on white; the paper canvas begins around the app cards. */
-body.public-site .future-discover #home-panel:has(>.catalog-results) {
- border-top:0;
+/* One catalog surface from the section heading through the last app. */
+body.public-site .future-discover #home-panel.homepage-catalog {
+ position:relative; isolation:isolate; margin-top:24px; padding:18px 0 0; border:0;
 }
-body.public-site .future-discover .catalog-list,.invitation-catalog-grid {
- position:relative;
- isolation:isolate;
+.homepage-catalog .catalog-section-heading {
+ margin:0 0 8px; font-size:20px; font-weight:600; line-height:1.25; color:var(--ink);
 }
-body.public-site .future-discover .catalog-list::before,.invitation-catalog-grid::before {
- content:"";
- position:absolute;
- z-index:-1;
- inset:-12px -56px -32px;
- pointer-events:none;
+.homepage-catalog .catalog-results > .discovery-categories {
+ flex-wrap:wrap; padding:0; margin:0 0 16px; border:0;
+}
+.homepage-catalog .discovery-categories > button[data-category-slot] { display:inline-flex; }
+.homepage-catalog .discovery-categories > details { display:none; }
+.homepage-catalog .results-heading h3 { margin:0; font-size:1rem; }
+.invitation-catalog-grid { position:relative; isolation:isolate; }
+.homepage-catalog::before,.invitation-catalog-grid::before {
+ content:""; position:absolute; z-index:-1; inset:-12px -56px -32px; pointer-events:none;
  background:#fcfbfa url('/assets/brand/studio-paper-grain.svg') repeat;
  background-size:256px 256px;
 }
+.homepage-catalog::before { top:0; border-top:1px solid #d9d9d7; }
 @media(max-width:1180px) {
- body.public-site .future-discover .catalog-list::before,.invitation-catalog-grid::before { inset-inline:-32px; }
+ .homepage-catalog::before,.invitation-catalog-grid::before { inset-inline:-32px; }
 }
 @media(max-width:620px) {
- body.public-site .future-discover .catalog-list::before,.invitation-catalog-grid::before { inset-inline:-18px; }
+ .homepage-catalog::before,.invitation-catalog-grid::before { inset-inline:-18px; }
+ .homepage-catalog .catalog-section-heading { font-size:18px; }
 }
 
 /* The owner view presents the same app card before its private dashboard tools. */

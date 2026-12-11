@@ -377,7 +377,7 @@ function updateHomepageEntry(form) {
 function discoveryHero(listing = false) {
   const value = state.entryUrl || '';
   const intent = homepageEntryIntent(value);
-  const prompt = 'Paste your app or website URL';
+  const prompt = 'Paste your app or website URL - Share privately first.';
   const publishedSlug = listing && typeof listingDraft !== 'undefined' && listingDraft.serverStatus === 'published' ? listingDraft.serverSlug : '';
   const catalogAction = publishedSlug
     ? `<a class="secondary-button listing-catalog-return" href="/?catalog=${encodeURIComponent(publishedSlug)}">View my app in the catalog <span aria-hidden="true">→</span></a>`
@@ -386,20 +386,15 @@ function discoveryHero(listing = false) {
     <div class="discovery-hero-copy">
       ${listing ? '' : `<h1 class="discovery-promise"><span>Human feedback for your next build.</span></h1>
       <p class="discovery-instrument-copy">Trade honest reviews with other makers. Free.</p>`}
-      ${listing ? '' : feedbackConversationExample()}
       ${listing ? catalogAction : `<form class="discovery-entry" data-discovery-entry>
         <label class="visually-hidden" for="discovery-input">${prompt}</label>
         <div class="discovery-entry-row"><div class="discovery-entry-field"><input id="discovery-input" data-app-link-entry value="${esc(value)}" type="text" maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${prompt}" /><span class="entry-placeholder" aria-hidden="true"><span class="entry-placeholder-track">${prompt}</span></span></div>
           <button type="submit" class="primary-button" data-entry-submit><span data-entry-submit-label>${intent.label}</span><span aria-hidden="true">→</span></button>
-          <div class="discovery-composer-note">Share privately first.</div>
         </div>
         <p class="discovery-entry-status" data-entry-status role="status"></p>
       </form>${state.listingInProgress ? '<button type="button" class="text-button entry-resume" data-entry-mode="list">Continue your draft →</button>' : ''}`}
     </div>
   </header>`;
-}
-function feedbackConversationExample() {
-  return `<section id="feedback-sample" class="sample-conversation" aria-label="Illustrative feedback conversation" hidden><header class="sample-project-header"><div class="sample-project-icon sample-project-domain" aria-hidden="true">yourURL.com</div><div><h3>Your app, getting better 😊</h3></div><span class="sample-example-badge">Illustrative example</span></header><div class="sample-conversation-body"><div class="sample-message sample-message-creator"><img class="sample-avatar" src="/assets/avatars/example-maker-selfie.jpg" alt="Illustrative creator portrait" width="192" height="192" loading="lazy"><div class="sample-bubble"><span class="sample-label">You <span>· Creator</span></span><p>“I added a save feature. Was it easy to use?”</p></div></div><div class="sample-message sample-message-tester"><img class="sample-avatar" src="/assets/avatars/example-visitor-selfie.jpg" alt="Illustrative tester portrait" width="192" height="192" loading="lazy"><div class="sample-bubble"><span class="sample-label">Your tester <span>· First impression</span></span><p>“Saving was easy. I just couldn’t find my work afterward.”</p></div></div><div class="sample-message sample-message-creator"><img class="sample-avatar" src="/assets/avatars/example-maker-selfie.jpg" alt="Illustrative creator portrait" width="192" height="192" loading="lazy"><div class="sample-bubble"><span class="sample-label">You <span>· Creator</span></span><p>“Oh, I hadn’t thought of that. I’ll make it easier to find.”</p></div></div></div></section>`;
 }
 function displayPreference(key) {
   try { return localStorage.getItem(key) === 'true'; } catch { return false; }
@@ -1975,86 +1970,7 @@ function prepareConversationAnimations() {
       }, 2000);
     });
   }
-  document.querySelectorAll('.discovery-hero-action .sample-conversation:not([data-animation-ready])').forEach(card => {
-    card.dataset.animationReady = 'true';
-    let runId = 0;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-    const messages = [...card.querySelectorAll('.sample-message')];
-    messages.forEach(message => {
-      const paragraph = message.querySelector('.sample-bubble p');
-      paragraph.dataset.sampleText = paragraph.textContent;
-      paragraph.setAttribute('aria-label', paragraph.textContent);
-    });
-    const trigger = document.createElement('button');
-    trigger.type = 'button'; trigger.className = 'conversation-sample-trigger text-button';
-    trigger.textContent = 'See sample'; trigger.setAttribute('aria-controls', card.id); trigger.setAttribute('aria-expanded', 'false');
-    const introduction = card.parentElement.querySelector('.discovery-composer-note');
-    if (introduction) introduction.append(' ', trigger);
-    else card.before(trigger);
-    const close = document.createElement('button');
-    close.type = 'button'; close.className = 'conversation-demo-close';
-    close.setAttribute('aria-label', 'Close feedback example'); close.textContent = '×';
-    close.onclick = () => {
-      runId += 1;
-      card.hidden = true;
-      card.classList.remove('conversation-staged','conversation-frame-visible','conversation-playing','task-visible');
-      messages.forEach(message => {
-        message.classList.remove('message-visible');
-        const paragraph = message.querySelector('.sample-bubble p');
-        paragraph.classList.remove('message-typing');
-        paragraph.textContent = paragraph.dataset.sampleText;
-        paragraph.style.minHeight = '';
-      });
-      trigger.hidden = false;
-      trigger.setAttribute('aria-expanded', 'false');
-      trigger.focus({preventScroll:true});
-    };
-    card.append(close);
-    const typeMessage = async (message, currentRun) => {
-      const paragraph = message.querySelector('.sample-bubble p');
-      const text = paragraph.dataset.sampleText;
-      paragraph.style.minHeight = paragraph.getBoundingClientRect().height + 'px';
-      paragraph.textContent = '';
-      message.classList.add('message-visible');
-      paragraph.classList.add('message-typing');
-      for (const letter of text) {
-        if (!card.isConnected || currentRun !== runId) return;
-        paragraph.textContent += letter;
-        await pause(24);
-      }
-      paragraph.classList.remove('message-typing');
-    };
-    trigger.onclick = async () => {
-      const currentRun = ++runId;
-      trigger.hidden = true;
-      trigger.setAttribute('aria-expanded', 'true');
-      const loading = document.createElement('div');
-      loading.className = 'conversation-loading';
-      loading.setAttribute('role', 'status');
-      loading.innerHTML = 'Loading sample conversation<span class="conversation-loading-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>';
-      card.before(loading);
-      await pause(2000);
-      if (!card.isConnected || currentRun !== runId) { loading.remove(); return; }
-      loading.remove();
-      if (!reducedMotion) card.classList.add('conversation-staged');
-      card.hidden = false;
-      if (reducedMotion) return;
-      await new Promise(resolve => requestAnimationFrame(() => { card.classList.add('conversation-frame-visible'); resolve(); }));
-      await pause(300);
-      if (!card.isConnected || currentRun !== runId) return;
-      card.classList.add('conversation-playing');
-      await pause(650);
-      if (!card.isConnected || currentRun !== runId) return;
-      card.classList.add('task-visible');
-      await pause(700);
-      for (const message of messages) {
-        if (!card.isConnected || currentRun !== runId) return;
-        await typeMessage(message, currentRun);
-        await pause(600);
-      }
-    };
-  });
+
 }
 new MutationObserver(prepareConversationAnimations).observe(document.getElementById('app'), {childList:true,subtree:true});
 prepareConversationAnimations();

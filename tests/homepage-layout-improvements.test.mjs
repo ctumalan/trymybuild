@@ -13,13 +13,10 @@ test('editorial cards leave the catalog and the article remains available in the
 test('homepage keeps the founder note after the apps',()=>{
  const app=read('app.js'),css=read('future-design.css');
  assert.match(app,/class="catalog-list"[\s\S]*?\$\{founderConversation\(\)\}<\/section>/);
- assert.match(app,/>yourURL\.com<\/div>/);
  assert.match(app,/class="founder-identity"[\s\S]*?<strong>Christian Tumalan<\/strong>[\s\S]*?data-founder-about>Founder/);
  assert.match(app,/function founderConversation\(message = '“I built my apps with AI—but AI can’t tell me what confuses a <em>real person\.<\/em> I personally check all new apps and give them your first review\.”'/);
  assert.match(app,/class="founder-quote">\$\{message\}<\/p>/);
  assert.doesNotMatch(app,/founder-quote-(?:collapsed|expanded|ellipsis|more|less)/);
- assert.match(css,/\.discovery-hero-action \.sample-conversation[\s\S]*?width:min\(640px,100%\)[\s\S]*?margin:28px auto 0/);
- assert.match(css,/\.discovery-hero-action \.sample-conversation[\s\S]*?background:transparent/);
 });
 
 test('welcome illustrations are enlarged for desktop and mobile',()=>{
@@ -35,15 +32,9 @@ test('homepage headline has no decorative underline',()=>{
  assert.doesNotMatch(read('app.js'), /feedback-hand-underline/);
 });
 
-test('feedback conversation opens on demand after a two-second loading state',()=>{
- const app=read('app.js'),css=read('future-design.css');
- assert.match(app,/id="feedback-sample" class="sample-conversation"[^>]*hidden/);
- assert.match(app,/trigger\.textContent = 'See sample'/);
- const hero=app.slice(app.indexOf('function discoveryHero('),app.indexOf('function feedbackConversationExample('));
- assert.ok(hero.indexOf('feedbackConversationExample()')<hero.indexOf('<form class="discovery-entry"'));
- assert.match(app,/querySelectorAll\('\.discovery-hero-action \.sample-conversation:not\(\[data-animation-ready\]\)'\)/);
- assert.match(app,/Loading sample conversation[\s\S]*?await pause\(2000\)/);
- assert.doesNotMatch(app,/await pause\(6000\)/);
- assert.match(app,/close\.onclick = \(\) =>[\s\S]*?trigger\.hidden = false/);
- assert.match(css,/\.conversation-sample-trigger \{[^}]*font-size:inherit/);
+test('hero puts privacy in the URL prompt and omits the sample',()=>{
+ const app=read('app.js');
+ assert.ok(app.includes("const prompt = 'Paste your app or website URL - Share privately first.'"));
+ assert.doesNotMatch(app,/feedback-sample|discovery-composer-note|conversation-sample-trigger/);
+ assert.match(read('index.html'),/href="\/\?listing=settings" class="header-menu-action">Get started</);
 });

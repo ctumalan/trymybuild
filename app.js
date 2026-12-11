@@ -364,7 +364,7 @@ function homepageAppUrl(value) {
 }
 function homepageEntryIntent(value) {
   const url = homepageAppUrl(value);
-  return { url, label: 'Get feedback on my app' };
+  return { url, label: 'Get feedback' };
 }
 function updateHomepageEntry(form) {
   const value = form.querySelector('[data-app-link-entry]').value;
@@ -384,15 +384,17 @@ function discoveryHero(listing = false) {
     : '<button type="button" class="secondary-button listing-catalog-return" data-entry-mode="search">View app catalog <span aria-hidden="true">→</span></button>';
   return `<header class="discovery-hero discovery-hero-minimal discovery-hero-action${listing ? ' listing-entry-header' : ''}" aria-label="Share your app">
     <div class="discovery-hero-copy">
-      ${listing ? '' : `<div class="discovery-title-row"><div class="discovery-title-copy"><h1 class="discovery-promise"><span>Stop guessing. Get <em>human feedback<svg class="feedback-hand-underline" viewBox="0 0 420 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 10C42 5 72 9 111 7S181 9 218 6S288 7 321 5S383 5 417 2L411 5C377 9 351 7 320 10S252 9 218 11S146 10 111 12S41 10 3 13Z" /></svg></em> on your early-stage app.</span></h1><p class="discovery-instrument-copy">Type your app's URL to start exchanging reviews with another creator: they try your app, and you try theirs. <span class="discovery-intro-ending">It's completely free.</span></p></div></div>`}
+      ${listing ? '' : `<h1 class="discovery-promise"><span>Human feedback for your next build.</span></h1>
+      <p class="discovery-instrument-copy">Trade honest reviews with other makers. Free.</p>`}
       ${listing ? '' : feedbackConversationExample()}
       ${listing ? catalogAction : `<form class="discovery-entry" data-discovery-entry>
         <label class="visually-hidden" for="discovery-input">${prompt}</label>
-        <div class="discovery-entry-row"><div class="discovery-entry-field"><input id="discovery-input" data-app-link-entry value="${esc(value)}" type="text" maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${prompt}" /><span class="entry-placeholder" aria-hidden="true"><span class="entry-placeholder-track">${prompt}</span></span></div><div class="discovery-composer-toolbar"><span class="discovery-composer-note">Share privately first.</span><button type="submit" class="primary-button" data-entry-submit><span data-entry-submit-label>${intent.label}</span><span aria-hidden="true">→</span></button></div></div>
+        <div class="discovery-entry-row"><div class="discovery-entry-field"><input id="discovery-input" data-app-link-entry value="${esc(value)}" type="text" maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${prompt}" /><span class="entry-placeholder" aria-hidden="true"><span class="entry-placeholder-track">${prompt}</span></span></div>
+          <button type="submit" class="primary-button" data-entry-submit><span data-entry-submit-label>${intent.label}</span><span aria-hidden="true">→</span></button></div>
+        <div class="discovery-composer-note">Share privately first.</div>
         <p class="discovery-entry-status" data-entry-status role="status"></p>
       </form>${state.listingInProgress ? '<button type="button" class="text-button entry-resume" data-entry-mode="list">Continue your draft →</button>' : ''}`}
     </div>
-    ${listing ? '' : founderConversation()}
   </header>`;
 }
 function feedbackConversationExample() {
@@ -420,7 +422,7 @@ function discover(communityFocused = false) {
   // Never fall back to the built-in catalog on the server; show loading/unavailable instead.
   const activeView = communityFocused ? 'test' : homeView;
   if (activeView === 'test') return `<section class="page-shell discover-page future-discover listing-in-place">${discoveryHero(true)}<div id="home-panel" class="listing-entry-panel" aria-label="Share your app">${listingJourney()}</div></section>`;
-  if (window.CW_SERVER && catalogState !== 'ready') return `<section class="page-shell discover-page future-discover">${discoveryHero()}<div id="home-panel" tabindex="-1">${catalogStatusPanel()}</div></section>`;
+  if (window.CW_SERVER && catalogState !== 'ready') return `<section class="page-shell discover-page future-discover">${discoveryHero()}<div id="home-panel" tabindex="-1">${catalogStatusPanel()}</div>${founderConversation()}</section>`;
   const candidates = projects.filter(product => {
     const categoryMatch = state.category === "All" || categoriesMatch(product.category, state.category);
     const kind = CWPricing.kind(product.price);
@@ -435,7 +437,7 @@ function discover(communityFocused = false) {
   return `<section class="page-shell discover-page future-discover">
     ${discoveryHero()}<div id="home-panel" tabindex="-1" aria-label="Discover apps">
     <div class="catalog-results">${resultsHeading}${catalogCategoryNavigation()}${query.trim()?`<p class="search-guidance">${searchResults.suggestions?'Try describing a specific task. Here are some apps to explore within your filters.':'Explore these apps, or tell creators what you still need.'} <button class="text-button" data-wish-focus>Submit a wish</button></p>`:''}<div class="catalog-list">${filtered.length ? `${filtered.map(product => catalogRow(product)).join("")}${query.trim()?'':`<button type="button" class="catalog-wish-card" data-wish-focus aria-label="Submit a wish"><span class="catalog-wish-kicker"><span aria-hidden="true">✦</span> The next idea</span><span class="catalog-wish-orbit" aria-hidden="true"><span>+</span></span><span class="catalog-wish-copy"><strong>Missing an app?<br>Start the idea.</strong><span class="catalog-wish-description">Tell creators what would make your day easier.</span><span class="catalog-wish-action">Submit a wish <b aria-hidden="true">→</b></span></span></button>`}` : `<div class="empty-state"><h2>${query.trim()?'Explore more possibilities':'More apps are on the way'}</h2><p>${state.verifiedOnly?'No verified creators match these filters. TryMyBuild Studio holds a disclosed founder exception.':'There are no published apps within these filters yet. Broaden your filters or share what you need.'}</p><button class="secondary-button" data-clear-search>Browse all apps</button><button class="primary-button" data-wish-focus>Submit a wish</button></div>`}</div></div>
-  </div></section>`;
+  </div>${founderConversation()}</section>`;
 }
 
 function discussionDraftKey(category = state.category) {
@@ -1384,7 +1386,7 @@ function mountCatalogGuide() {
   const sticker = app.querySelector('.catalog-first-apps-sticker');
   if (!sticker || catalogGuideShown) return;
   const categories = sticker.closest('.discovery-categories');
-  const quote = app.querySelector('.founder-banner') || app.querySelector('.discovery-hero');
+  const intro = app.querySelector('.discovery-hero');
   const startScroll = window.scrollY;
   let previousScroll = startScroll;
   let hideTimer;
@@ -1395,7 +1397,7 @@ function mountCatalogGuide() {
     if (!scrollingDown || currentScroll - startScroll < 24 || document.querySelector('dialog[open], .detail-dialog')) return;
     const categoryTop = categories.getBoundingClientRect().top;
     if (categoryTop < 72 || categoryTop > window.innerHeight - 36) return;
-    if (quote && quote.getBoundingClientRect().bottom > window.innerHeight * .75) return;
+    if (intro && intro.getBoundingClientRect().bottom > window.innerHeight * .75) return;
     catalogGuideShown = true;
     window.removeEventListener('scroll', onScroll);
     sticker.classList.add('is-revealed');
@@ -1926,7 +1928,6 @@ document.addEventListener('click', event => {
 
 // Prepare the illustrative conversation once per rendered card.
 let welcomeAnimationFinished;
-let underlineTracePlayed = false;
 function showWelcomeAnimation(replay = false) {
   if (replay) welcomeAnimationFinished = null;
   if (welcomeAnimationFinished) return welcomeAnimationFinished;
@@ -1963,15 +1964,6 @@ function showWelcomeAnimation(replay = false) {
 }
 function prepareConversationAnimations() {
   if (document.querySelector('.discovery-hero-action:not(.listing-entry-header)')) showWelcomeAnimation();
-  const underline = document.querySelector('.feedback-hand-underline:not([data-trace-ready])');
-  if (underline && !underlineTracePlayed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    underline.dataset.traceReady = 'true';
-    showWelcomeAnimation().then(() => {
-      if (!underline.isConnected) return;
-      underlineTracePlayed = true;
-      requestAnimationFrame(() => underline.classList.add('is-tracing'));
-    });
-  }
   const banner = document.querySelector('.founder-banner:not([data-entrance-ready])');
   if (banner) {
     banner.dataset.entranceReady = 'true';
@@ -1996,7 +1988,7 @@ function prepareConversationAnimations() {
     const trigger = document.createElement('button');
     trigger.type = 'button'; trigger.className = 'conversation-sample-trigger text-button';
     trigger.textContent = 'See sample'; trigger.setAttribute('aria-controls', card.id); trigger.setAttribute('aria-expanded', 'false');
-    const introduction = card.parentElement.querySelector('.discovery-intro-ending') || card.parentElement.querySelector('.discovery-instrument-copy');
+    const introduction = card.parentElement.querySelector('.discovery-composer-note');
     if (introduction) introduction.append(' ', trigger);
     else card.before(trigger);
     const close = document.createElement('button');

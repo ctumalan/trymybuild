@@ -79,10 +79,10 @@ test('empty and ambiguous inputs do not search or create drafts',()=>{
 });
 test('the action stays share-only and preserves catalog state while typing',()=>{
  const {c}=setup('');
- for (const [value,label,sharing] of [['','Get feedback on my app',true],['planning','Get feedback on my app',true],['finalprompt.ai','Get feedback on my app',true],['family life','Get feedback on my app',true],['','Get feedback on my app',true]]) {
+ for (const value of ['', 'planning', 'finalprompt.ai', 'family life']) {
   const input={value},button={},status={};
   c.updateHomepageEntry({querySelector:s=>({'[data-app-link-entry]':input,'[data-entry-submit-label]':button,'[data-entry-status]':status}[s])});
-  assert.equal(button.textContent,label);
+  assert.equal(button.textContent,'Get feedback');
   assert.equal(status.textContent,'');
   assert.equal(c.state.query,undefined);assert.equal(c.state.entryUrl,value);
  }

@@ -9,8 +9,8 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 test('discovery introduces both project discovery and creator participation', () => {
   assert.doesNotMatch(read('index.html'), /class="brand-promise"/);
   assert.doesNotMatch(read('index.html'), /Find apps that make life easier|class="brand-intro"/);
-  assert.match(read('app.js'), /Stop guessing\. Get <em>human feedback/);
-  assert.match(read('app.js'), /Type your app's URL to start exchanging reviews with another creator: they try your app, and you try theirs\. <span class="discovery-intro-ending">It's completely free\.<\/span>/);
+  assert.match(read('app.js'), /Human feedback for your next build\./);
+  assert.match(read('app.js'), /Trade honest reviews with other makers\. Free\./);
   assert.match(read('index.html'), /<title>TryMyBuild — Get usable feedback on your early app.<\/title>/);
   const app = read('app.js');
   assert.match(app, /Share your app/);

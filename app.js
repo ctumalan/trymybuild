@@ -364,7 +364,7 @@ function homepageAppUrl(value) {
 }
 function homepageEntryIntent(value) {
   const url = homepageAppUrl(value);
-  return { url, label: 'Get feedback' };
+  return { url, label: 'Get started' };
 }
 function updateHomepageEntry(form) {
   const value = form.querySelector('[data-app-link-entry]').value;
@@ -390,8 +390,9 @@ function discoveryHero(listing = false) {
       ${listing ? catalogAction : `<form class="discovery-entry" data-discovery-entry>
         <label class="visually-hidden" for="discovery-input">${prompt}</label>
         <div class="discovery-entry-row"><div class="discovery-entry-field"><input id="discovery-input" data-app-link-entry value="${esc(value)}" type="text" maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${prompt}" /><span class="entry-placeholder" aria-hidden="true"><span class="entry-placeholder-track">${prompt}</span></span></div>
-          <button type="submit" class="primary-button" data-entry-submit><span data-entry-submit-label>${intent.label}</span><span aria-hidden="true">→</span></button></div>
-        <div class="discovery-composer-note">Share privately first.</div>
+          <button type="submit" class="primary-button" data-entry-submit><span data-entry-submit-label>${intent.label}</span><span aria-hidden="true">→</span></button>
+          <div class="discovery-composer-note">Share privately first.</div>
+        </div>
         <p class="discovery-entry-status" data-entry-status role="status"></p>
       </form>${state.listingInProgress ? '<button type="button" class="text-button entry-resume" data-entry-mode="list">Continue your draft →</button>' : ''}`}
     </div>

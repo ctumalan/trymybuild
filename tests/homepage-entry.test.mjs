@@ -82,7 +82,7 @@ test('the action stays share-only and preserves catalog state while typing',()=>
  for (const value of ['', 'planning', 'finalprompt.ai', 'family life']) {
   const input={value},button={},status={};
   c.updateHomepageEntry({querySelector:s=>({'[data-app-link-entry]':input,'[data-entry-submit-label]':button,'[data-entry-status]':status}[s])});
-  assert.equal(button.textContent,'Get feedback');
+  assert.equal(button.textContent,'Get started');
   assert.equal(status.textContent,'');
   assert.equal(c.state.query,undefined);assert.equal(c.state.entryUrl,value);
  }

@@ -377,15 +377,15 @@ function updateHomepageEntry(form) {
 function discoveryHero(listing = false) {
   const value = state.entryUrl || '';
   const intent = homepageEntryIntent(value);
-  const prompt = 'Paste your app or website URL - Share privately first.';
+  const prompt = 'Paste your app or website URL - share privately first';
   const publishedSlug = listing && typeof listingDraft !== 'undefined' && listingDraft.serverStatus === 'published' ? listingDraft.serverSlug : '';
   const catalogAction = publishedSlug
     ? `<a class="secondary-button listing-catalog-return" href="/?catalog=${encodeURIComponent(publishedSlug)}">View my app in the catalog <span aria-hidden="true">→</span></a>`
     : '<button type="button" class="secondary-button listing-catalog-return" data-entry-mode="search">View app catalog <span aria-hidden="true">→</span></button>';
   return `<header class="discovery-hero discovery-hero-minimal discovery-hero-action${listing ? ' listing-entry-header' : ''}" aria-label="Share your app">
     <div class="discovery-hero-copy">
-      ${listing ? '' : `<h1 class="discovery-promise"><span>Human feedback for your next build.</span></h1>
-      <p class="discovery-instrument-copy">Trade honest reviews with other makers. Free.</p>`}
+      ${listing ? '' : `<h1 class="discovery-promise"><span>Human Feedback For Your Next Build</span></h1>
+      <p class="discovery-instrument-copy">Trade honest reviews with other makers. It's Free.</p>`}
       ${listing ? catalogAction : `<form class="discovery-entry" data-discovery-entry>
         <label class="visually-hidden" for="discovery-input">${prompt}</label>
         <div class="discovery-entry-row"><div class="discovery-entry-field"><input id="discovery-input" data-app-link-entry value="${esc(value)}" type="text" maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${prompt}" /><span class="entry-placeholder" aria-hidden="true"><span class="entry-placeholder-track">${prompt}</span></span></div>

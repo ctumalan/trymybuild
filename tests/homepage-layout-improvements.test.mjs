@@ -34,7 +34,7 @@ test('homepage headline has no decorative underline',()=>{
 
 test('hero puts privacy in the URL prompt and omits the sample',()=>{
  const app=read('app.js');
- assert.ok(app.includes("const prompt = 'Paste your app or website URL - Share privately first.'"));
+ assert.ok(app.includes("const prompt = 'Paste your app or website URL - share privately first'"));
  assert.doesNotMatch(app,/feedback-sample|discovery-composer-note|conversation-sample-trigger/);
  assert.match(read('index.html'),/href="\/\?listing=settings" class="header-menu-action">Get started</);
 });
